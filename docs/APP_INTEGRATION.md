@@ -1,8 +1,10 @@
 # App integration: consuming the LRS catalog
 
-Status: implemented locally in the Linexa app on 2026-12-10, not yet built into a
-release, not device-tested, and not published. The catalog URL switch is deliberately
-empty until a release is approved.
+Status: the catalog is **live** (published 2026-12-15, two entries). The app-side
+consumer described here is implemented in the Linexa working tree on 2026-12-15 and
+covered by JVM unit tests, but has not been built into a release and has not been run
+on an Android device. Both published artifacts remain `linexa-compatible`; no
+`device-verified` claim exists.
 
 This document describes how the Android app consumes `catalog.json` without adding a
 second installer or weakening any existing pipeline stage.
@@ -25,16 +27,17 @@ different artifact than the publisher named.
 A malformed document or an unsupported `schema_version` is rejected whole, so the
 last-known-good cache stays in place. A structurally valid document with zero
 installable entries is accepted as authoritative and therefore shows an empty picker;
-it is not treated as a failure that falls back to bundled URLs. The first published
-catalog must contain at least one non-draft artifact.
+it is not treated as a failure that falls back to bundled URLs.
 
 ## 2. Transport and cache
 
-- `LrsCatalogConfig.CATALOG_URL` is the release asset URL of `catalog.json`. It is
-  empty in the current tree: the first linexa-rootfs release has not been approved, so
-  the app makes no catalog request and keeps its bundled entries.
-- After publication the constant becomes the immutable release URL. It must never
-  point at a `latest` alias.
+- `LrsCatalogConfig.CATALOG_URL` is
+  `https://raw.githubusercontent.com/ForExample25/linexa-rootfs/main/catalog/catalog.json`.
+  It is fetched from `main` because the catalog is generated from the reviewed
+  per-artifact records and may be corrected (a description fix, a compatibility
+  downgrade) without a new release. Every **artifact** URL inside it is an immutable
+  release asset, so a moved catalog can never point at changed bytes under an
+  unchanged digest. The constant must never point at a `latest` alias.
 - Fetching uses the existing `SimpleHttpTextFetcher` (HTTPS, 15 s timeouts, identity
   encoding) with a 4 MiB catalog-specific body cap — enough for the 1,000-asset release
   limit, still bounded against a malicious response. Checksum fetches keep their 1 MiB
@@ -43,11 +46,11 @@ catalog must contain at least one non-draft artifact.
   15-minute failure backoff. A failed refresh changes nothing the user sees.
 - The cache is written through a temp file and rename; the previous document is only
   replaced after the new one parses and validates.
-- The catalog document is not signed yet. Authenticity currently rests on HTTPS and
-  release-account security; the schema's `signature` field is reserved for a later
-  spec revision. Artifact bytes are independently verified by the inline SHA-256, so a
-  tampered catalog cannot make the app accept different bytes for a known artifact
-  without changing the digest it publishes.
+- The catalog document is not signed. Authenticity currently rests on HTTPS and the
+  release account; the schema's `signature` field is reserved for a later spec
+  revision. Artifact bytes are independently verified by the inline SHA-256 and the
+  published size, so a tampered catalog cannot make the app accept different bytes for
+  a known artifact without changing what it publishes.
 
 ## 3. Entry acceptance rules
 
@@ -57,6 +60,8 @@ these hold:
 | Rule | Value |
 |---|---|
 | `schema_version` | `lrs-catalog/1` |
+| `entry_id` | optional; when present, URL-safe `[a-z0-9][a-z0-9.-]{2,127}` and unique in the document |
+| `distro.family` | optional; when present, must equal `distro.id` |
 | `draft` | `false` |
 | `deprecated` | `false` |
 | `architecture` | `arm64` (mapped to `arm64-v8a` at the Android boundary) |
@@ -76,26 +81,58 @@ these hold:
 catalog but are not offered by the app: those levels mean build evidence, not a
 completed Linexa installation.
 
-A catalog may publish several installable artifacts for one distro id (Debian 12 and
-13, for example). The app renders one picker row per distro, so it selects one with a
-fixed rule: stable channel first, then the highest release version (numeric segments
-compare numerically, so `3.20` beats `3.9`), then the lexicographically greatest
-artifact id (build ids carry a date suffix). Other versions stay published for other
-consumers; they are neither duplicated in the picker nor allowed to hide the distro.
-A draft or deprecated version never blocks a published one.
+### One row per `entry_id`, one family per `distro.id`
+
+`entry_id` is the selectable row. `distro.id` remains the canonical family (`debian`),
+so a third Debian release would be a third entry, not a replacement and not a second
+family. Two releases of one distribution are therefore independently selectable:
+
+```
+debian-12-bookworm   distro.id: debian   release 12
+debian-13-trixie     distro.id: debian   release 13
+```
+
+Rules enforced by the parser:
+
+- A duplicate `entry_id` is a publisher error: the problem is reported and one entry
+  is kept, deterministically (artifacts are processed in `artifact_id` order).
+- A `distro.family` that differs from `distro.id` is rejected.
+- An unsafe `entry_id` (spaces, `..`, `/`, uppercase) is rejected.
+- A document with **no** `entry_id` fields keeps the pre-`entry_id` behaviour: exactly
+  one entry per `distro.id` (stable channel first, then the highest release version,
+  then the lexicographically greatest artifact id). That keeps older `lrs-catalog/1`
+  documents working.
+- The family's preferred entry (same preference order) sorts first, so a legacy
+  workspace attribute or deep link that names only `debian` still resolves to a single
+  sensible entry.
+- A draft or deprecated version never blocks a published one.
 
 ## 4. Field mapping
 
 | LRS field | App value |
 |---|---|
-| `distro.id` | `DistroManifest.id` |
+| `entry_id` | `DistroManifest.catalogId`; `selectionId` is `catalogId ?: id` |
+| `distro.id` | `DistroManifest.id` (canonical family; workspace attribute, icon, retry) |
 | `distro.name` | `displayName` |
-| `release.version` + `release.codename` | `version` (`12 (Bookworm)`) |
+| `release.version` + `release.codename` | `version` (`13 (Trixie)`), plus `releaseVersion` / `codename` |
+| `description` | `description` (picker subtitle) |
+| `architecture` | `architecture` (`arm64`, the artifact's, not the ABI) |
+| `artifact.size_bytes` | `downloadSizeBytes` and `approxDownloadSizeLabel` |
+| `provenance.build_id` | `buildId` |
+| `publisher`, `product`, `rootfs_standard` | `publisher`, `product`, `rootfsStandard` |
+| `compatibility`, `compatibility_notes` | `compatibility`, `compatibilityNotes` |
+| `notes` | `releaseNotes` |
 | `artifact.url` | `DistroSource.LrsArtifact.downloadUrl` |
 | `artifact.sha256` | `DistroSource.LrsArtifact.sha256` |
-| `artifact.size_bytes` | `sizeBytes` and `approxDownloadSizeLabel` |
+| `artifact.size_bytes` | `DistroSource.LrsArtifact.sizeBytes` |
 | `artifact_id` | `DistroSource.LrsArtifact.artifactId` (traceability) |
 | avatar fields | deterministic letter/color derived from id/name |
+
+`DistroManifest.catalogSubtitle()` renders those fields for the picker: release,
+architecture, exact download size, build id, description, compatibility with its
+notes, the attribution line (`Built by <publisher> for <product>.`), and release
+notes. Nothing is invented for an entry that does not declare a field; bundled entries
+keep their existing one-line label.
 
 No LRS field can declare the `linexa` account, `/home/linexa`, bind mounts, DNS,
 `/tmp`, `/dev/shm`, `/run`, sudo, generation identity, or install commands. Those stay
@@ -103,66 +140,96 @@ owned by the app.
 
 ## 5. Download and verification
 
-`DistroSource.LrsArtifact` carries the expected digest inline, so verification never
+`DistroSource.LrsArtifact` carries the expected digest and size inline, so neither
 depends on a second request that can fail independently:
 
-- `ResolvedDownload.sha256` and `RootFsArchiveRequest.sha256` carry it through the
-  existing download path.
+- `ResolvedDownload.sha256` / `sizeBytes` and `RootFsArchiveRequest.sha256` /
+  `expectedSizeBytes` carry them through the existing download path.
 - `RootFsArchiveDownloader` treats the inline digest as authoritative; the sidecar
   resolver is only consulted for legacy sources that have no inline digest.
 - A malformed inline digest fails the transfer before any network work, even when a
   previously validated archive is already cached. It never falls back to "unverified"
   and never falls back to a sidecar.
 - A cached archive is reused only when it was verified against the same digest the
-  catalog publishes now. If a publisher republishes different bytes at the same URL,
-  the digest changes and the app must download and verify again.
+  catalog publishes now **and** its length equals the published size. If a publisher
+  republishes different bytes at the same URL, the app downloads and verifies again.
+- A completed transfer of any other length fails with a message naming the catalog,
+  sets the record `FAILED`, and discards the partial so a retry starts clean. It is
+  never handed to the installer.
+- The catalog size is also persisted as the transfer total, so progress is meaningful
+  even when the server sends no `Content-Length`.
 - `InstallCoordinator`'s "use the archive already on disk" prompt applies the same
-  digest rule before it is shown. The prompt returns the completed file directly, so
-  it cannot rely on the downloader's guard.
-- The digest is part of the service intent extras, so a resumed transfer after process
-  death still verifies the same expected bytes.
+  digest and size rules before it is shown. The prompt returns the completed file
+  directly, so it cannot rely on the downloader's guard.
+- Digest and size are part of the service intent extras (`sha256`,
+  `expected_bytes`), so a resumed transfer after process death still verifies the same
+  expected bytes.
 - `RootFsDownloadStore.commit` performs the existing SHA-256 comparison; a mismatch
   fails the transfer exactly as an upstream sidecar mismatch does today.
-- The user's RootFS mirror override still replaces only the URL: the inline digest is
-  preserved, so a mirror serving different bytes fails validation.
+- The user's RootFS mirror override still replaces only the URL: the inline digest and
+  size are preserved, so a mirror serving different bytes fails validation.
 
-## 6. Where the app was changed
+## 6. Provenance recorded on the workspace
 
-- `domain/distro/LrsCatalog.kt` — wire model, acceptance policy, parser, mapping.
-- `domain/distro/DistroManifest.kt` — `DistroSource.LrsArtifact`,
-  `ResolvedDownload.sha256`, and the single `staticDownload()` mapping used by both
-  the install coordinator and the download service.
+Catalog installs record what was installed in ordinary `WorkspaceMetadata.attributes`
+— no database migration:
+
+| Attribute | Value |
+|---|---|
+| `distroId` (existing) | canonical family, `debian` |
+| `sha256` (existing) | verified archive digest |
+| `lrs.entryId` | `entry_id` |
+| `lrs.familyId` | `distro.id` |
+| `lrs.artifactId` / `lrs.buildId` | artifact and build identity |
+| `lrs.release` / `lrs.codename` | Debian release |
+| `lrs.rootfsStandard` / `lrs.compatibility` | claimed standard and level |
+| `lrs.publisher` / `lrs.product` | attribution |
+| `lrs.sourceRepo` | `github.com/owner/repo` derived from the release URL |
+| `lrs.catalogSha256` | digest the catalog published at install time |
+
+Nothing reads these to decide whether an install may proceed; the catalog, the inline
+digest/size, and the archive analysis own that. They only let a workspace state its own
+origin after the catalog moves on. Bundled installs write no `lrs.*` attributes — there
+is no catalog record to cite.
+
+## 7. Where the app was changed
+
+- `domain/distro/LrsCatalog.kt` — wire model (`entry_id`, description, publisher,
+  product, standard, compatibility notes, `distro.family`, `provenance.build_id`),
+  acceptance policy, per-entry grouping, mapping.
+- `domain/distro/DistroManifest.kt` — catalog/display fields, `selectionId`,
+  `catalogSubtitle()`, `LrsProvenance`, `DistroSource.LrsArtifact.sizeBytes`,
+  `ResolvedDownload.sizeBytes`.
 - `service/distro/LrsCatalogRepository.kt` — fetch, strict validation, atomic cache,
-  last-known-good state.
+  last-known-good state, `findById` matching `selectionId` then family.
 - `service/distro/DownloadService.kt` — catalog lookup through the repository, inline
-  digest in intents.
-- `service/distro/RootFsArchiveDownloader.kt` — inline digest precedence and
-  malformed-digest refusal.
-- `service/distro/RootFsDownloadStore.kt` — request carries the digest.
+  digest and size in intents, catalog provenance attributes, `EXTRA_EXPECTED_BYTES`.
+- `service/distro/RootFsArchiveDownloader.kt` — inline digest precedence,
+  malformed-digest refusal, cached-size check, completed-size enforcement.
+- `service/distro/RootFsDownloadStore.kt` — request carries digest and expected size;
+  `begin` persists the expected total.
 - `service/distro/ChecksumResolver.kt` — one SHA-256 predicate shared by both paths.
-- `service/installer/InstallCoordinator.kt` — LRS source resolution and request
-  construction.
+- `service/installer/InstallCoordinator.kt` — LRS source resolution, request
+  construction, workspace provenance written at creation and merged at success.
 - `ui/screens/home/HomeViewModel.kt`, `WorkspacesScreen.kt` — picker renders the
-  repository state instead of the static `DistroCatalog.all`.
+  repository state, selects by `selectionId`, and shows `catalogSubtitle()`.
 - `ui/screens/install/InstallFlowViewModel.kt` — resolves the selected id through the
   same repository.
-- `test/domain/distro/LrsCatalogParserTest.kt` — draft/deprecated/arch/compatibility/
-  checksum/extraction/version/multi-version selection/rejection rules.
+- `test/domain/distro/LrsCatalogParserTest.kt`, `LrsProvenanceTest.kt`,
+  `test/service/distro/RootFsArchiveDownloaderTest.kt` — entry-id independence, family
+  preference, metadata mapping, duplicate/mismatch/unsafe id rejection, provenance,
+  and both size rules.
 
-## 7. Rollout gates
+## 8. Remaining gates
 
-Before `CATALOG_URL` is set to a live value:
+The catalog URL is live and both entries parse. What is **not** done:
 
-1. Both artifacts pass the real Linexa install flow on an Android device, producing
-   `device-verified` evidence; the catalog entries are updated accordingly.
-2. The repository owner, visibility, license, first tag, and release notes are
-   explicitly approved.
-3. The release exists and `catalog.json` is uploaded as an immutable asset.
-4. A fresh app install is tested against the live URL, including: airplane-mode first
-   launch (bundled fallback), a normal refresh, a forced 404 (last-known-good kept),
-   and a corrupted cached document (bundled fallback).
-5. A mirror-override install is repeated against an LRS artifact to confirm the inline
-   digest still rejects altered bytes.
-
-Until then, the app runs exactly as it does today: bundled entries, same URLs, same
-verification behavior, plus the dormant catalog code.
+1. The app changes are not committed or built into a release.
+2. Neither artifact has been installed through the app on a physical device, so both
+   stay `linexa-compatible`, not `device-verified`. Raising the level requires appending
+   the run record under [`DEVICE_ACCEPTANCE.md`](DEVICE_ACCEPTANCE.md), updating
+   `provenance.json` and the artifact record, and regenerating the catalog — no rebuild.
+3. A device acceptance run should cover: a fresh install with airplane mode (bundled
+   fallback), a normal catalog refresh showing both Debian entries, both downloads
+   matching the published size and digest, a truncated-file test (size rejection), and
+   an install of each entry producing the `lrs.*` attributes above.
