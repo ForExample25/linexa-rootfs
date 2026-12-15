@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://linexa.dev/schemas/lrs-build-report-1.json",
+  "title": "LRS Build Report",
+  "description": "Evidence produced by one LRS build. Not embedded in the artifact.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_id",
+    "recipe",
+    "recipe_sha256",
+    "build_id",
+    "built_at",
+    "source_date_epoch",
+    "builder",
+    "tools",
+    "distro",
+    "architecture",
+    "sources",
+    "packages",
+    "artifact",
+    "normalization",
+    "verification",
+    "compatibility",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "lrs-build-report/1"
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "recipe": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recipe_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "built_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_date_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "builder": {
+      "type": "object",
+      "required": ["name", "host_arch"],
+      "properties": {
+        "name": {"type": "string"},
+        "host_arch": {"type": "string"},
+        "host_os": {"type": "string"},
+        "user": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "distro": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": "string"},
+        "version": {"type": "string"},
+        "codename": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "architecture": {
+      "type": "string",
+      "enum": ["arm64"]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": {"type": "string", "format": "uri"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "bytes": {"type": "integer", "minimum": 0},
+          "resolved_version": {"type": "string"},
+          "notes": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "packages": {
+      "type": "object",
+      "required": ["count", "inventory_sha256"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 0},
+        "inventory_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "inventory_file": {"type": "string"},
+        "sbom_file": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["file_name", "sha256", "size_bytes", "uncompressed_size_bytes"],
+      "properties": {
+        "file_name": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "size_bytes": {"type": "integer", "minimum": 1},
+        "uncompressed_size_bytes": {"type": "integer", "minimum": 1},
+        "format": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "normalization": {
+      "type": "object",
+      "required": ["l2s_removed", "host_trees_removed", "hardlinks_broken"],
+      "properties": {
+        "l2s_removed": {"type": "integer", "minimum": 0},
+        "host_trees_removed": {"type": "integer", "minimum": 0},
+        "hardlinks_broken": {"type": "integer", "minimum": 0},
+        "symlinks_rewritten": {"type": "integer", "minimum": 0},
+        "special_files_removed": {"type": "integer", "minimum": 0},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "verification": {
+      "type": "object",
+      "required": ["archive", "metadata", "elf", "pkgdb"],
+      "properties": {
+        "archive": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+        "metadata": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+        "elf": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+        "pkgdb": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+        "proot": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+        "device": {"type": "string", "enum": ["pass", "fail", "not-run"]},
+        "details": {"type": "object", "additionalProperties": true}
+      },
+      "additionalProperties": true
+    },
+    "compatibility": {
+      "type": "string",
+      "enum": ["experimental", "build-validated", "linexa-compatible", "device-verified"]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

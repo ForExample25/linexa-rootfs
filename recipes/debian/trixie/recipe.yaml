@@ -1,0 +1,60 @@
+schema_version: lrs-recipe/1
+id: debian-trixie-arm64
+distro:
+  id: debian
+  name: Debian GNU/Linux
+  version: "13"
+  codename: trixie
+  rolling: false
+architecture: arm64
+builder:
+  type: debootstrap
+  version: "1.0.145"
+  suite: trixie
+  mirror: https://deb.debian.org/debian
+  components:
+    - main
+  variant: minbase
+  include:
+    - procps
+    - kmod
+    - locales
+    - adduser
+    - ca-certificates
+    - debian-archive-keyring
+  keyring_package: debian-archive-keyring
+  keyring_version: "2025.1"
+package_manifest: packages.txt
+metadata: linexa.yaml
+normalization:
+  host_path_markers:
+    - /data/data/com.termux
+    - /data/user/0
+  remove_empty_host_trees:
+    - data
+  rewrite_host_symlinks: true
+  remove_l2s: true
+  break_hardlinks: true
+  extra_remove_paths:
+    - debootstrap
+    - var/lib/apt/lists
+    - var/cache/apt
+    - var/log/apt
+archive:
+  format: tar.xz
+  compression:
+    program: xz
+    level: 6
+    threads: 1
+output:
+  name: debian-13-trixie-arm64
+  channel: experimental
+license_policy:
+  allowed_components:
+    - main
+  block_non_free: true
+  notes: "Debian main is DFSG-free. Non-free, contrib, firmware, and vendor repositories are forbidden."
+test_profile:
+  minimum_compatibility: linexa-compatible
+  health_check: "test -x /bin/bash && test -x /usr/bin/apt-get"
+  notes: "Host PRoot smoke test uses Linexa's extraction and bind shape."

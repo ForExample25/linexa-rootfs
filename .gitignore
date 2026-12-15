@@ -1,0 +1,53 @@
+# Build and release output (never commit binaries)
+/build/
+# Local staging output from stage_release.sh is dist/<artifact-id>/, and every
+# artifact id carries a build date (…-20261211-debian13-repro-10). Publication
+# records are dist/<entry-id>/ (no date) and stay tracked.
+/dist/*-20[0-9][0-9][0-9][0-9][0-9][0-9]-*/
+/out/
+/tmp/
+*.tar
+*.tar.gz
+*.tar.xz
+*.tar.zst
+*.tar.bz2
+*.zip
+*.sha256
+*.sha512
+
+# Extracted rootfs trees and staging
+/rootfs/
+/staging/
+/workspace/
+/debian*-rootfs/
+
+# Local caches
+/.cache/
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Logs and evidence produced locally
+*.log
+/evidence/
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Machine-specific configuration
+local.properties
+.env
+.env.*
+!.env.example
+
+# Signing keys and secrets (never commit)
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+secrets/

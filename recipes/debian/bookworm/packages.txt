@@ -1,0 +1,9 @@
+# Packages installed on top of debootstrap --variant=minbase.
+# One package per line. Comments and blank lines are ignored.
+# This list must match recipe.yaml builder.include (validated by tests).
+procps
+kmod
+locales
+adduser
+ca-certificates
+debian-archive-keyring

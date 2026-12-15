@@ -1,0 +1,134 @@
+name: release-check
+
+# Manual pre-publication check. It proves the repository is publishable; it never
+# uploads anything and never creates a GitHub Release. Publication stays a local,
+# reviewed command (`scripts/publish_release.sh`) run by a human with `gh` access.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (lrs-YYYY.MM.DD)"
+        required: true
+      repo:
+        description: "Target repository"
+        required: true
+        default: "ForExample25/linexa-rootfs"
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tooling
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install PyYAML jsonschema
+
+      - name: Test suite
+        run: python3 tests/run_tests.py
+
+      - name: Catalog and records validate offline
+        run: |
+          python3 scripts/validate_catalog.py
+          python3 scripts/generate_catalog.py --check
+          for record in dist/*/artifact.json; do
+            python3 scripts/validate_artifact.py "$(dirname "$record")"
+          done
+
+      - name: Release notes exist
+        run: |
+          test -f "docs/releases/${{ inputs.tag }}.md" || {
+            echo "missing docs/releases/${{ inputs.tag }}.md" >&2
+            exit 1
+          }
+
+      - name: Every catalog URL is a release asset of this tag
+        env:
+          TAG: ${{ inputs.tag }}
+          REPO: ${{ inputs.repo }}
+        run: |
+          python3 - "$TAG" "$REPO" <<'PY'
+          import json, os, sys
+          tag, repo = sys.argv[1], sys.argv[2]
+          catalog = json.load(open("catalog/catalog.json", encoding="utf-8"))
+          expected = f"https://github.com/{repo}/releases/download/{tag}/"
+          problems = []
+          for record in catalog["artifacts"]:
+              entry = record.get("entry_id", "?")
+              if record.get("draft"):
+                  continue
+              url = record["artifact"]["url"]
+              if not url.startswith(expected):
+                  problems.append(f"{entry}: {url} is not under {expected}")
+              for key in ("build_report_url", "sbom_url", "licenses_url"):
+                  value = record["provenance"][key]
+                  if f"/releases/download/{tag}/" not in value:
+                      problems.append(f"{entry}: provenance.{key} is not in {tag}")
+          if problems:
+              print("\n".join(f"error: {p}" for p in problems), file=sys.stderr)
+              raise SystemExit(1)
+          print(f"all catalog URLs point at {repo} tag {tag}")
+          PY
+
+      - name: Assets are downloadable (release must exist)
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" --repo "${{ inputs.repo }}" --json assets \
+            --jq '.assets[].name' > /tmp/assets.txt || {
+              echo "release $TAG does not exist yet; publish it, then re-run this job" >&2
+              exit 1
+            }
+          sort /tmp/assets.txt
+          for required in SHA256SUMS; do
+            grep -qx "$required" /tmp/assets.txt || {
+              echo "release is missing asset $required" >&2
+              exit 1
+            }
+          done
+
+      - name: Digest of every published archive matches the catalog
+        env:
+          TAG: ${{ inputs.tag }}
+          REPO: ${{ inputs.repo }}
+        run: |
+          python3 - "$TAG" "$REPO" <<'PY'
+          import hashlib, json, sys, urllib.request
+          tag, repo = sys.argv[1], sys.argv[2]
+          catalog = json.load(open("catalog/catalog.json", encoding="utf-8"))
+          for record in catalog["artifacts"]:
+              artifact = record["artifact"]
+              if record.get("draft"):
+                  continue
+              with urllib.request.urlopen(artifact["url"], timeout=60) as response:
+                  digest = hashlib.sha256()
+                  size = 0
+                  while chunk := response.read(1 << 20):
+                      digest.update(chunk)
+                      size += len(chunk)
+              actual = digest.hexdigest()
+              if size != artifact["size_bytes"]:
+                  raise SystemExit(
+                      f"{record['entry_id']}: size {size} != catalog {artifact['size_bytes']}"
+                  )
+              if actual != artifact["sha256"]:
+                  raise SystemExit(
+                      f"{record['entry_id']}: sha256 {actual} != catalog {artifact['sha256']}"
+                  )
+              print(f"{record['entry_id']}: {size} bytes sha256 {actual[:16]}…")
+          PY
+
+      - name: No binaries committed
+        run: |
+          if git ls-files | grep -E '\.(tar|tar\.gz|tar\.xz|tar\.zst|zip|deb)$'; then
+            echo "binary artifacts must live in releases, not git" >&2
+            exit 1
+          fi

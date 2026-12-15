@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://linexa.dev/schemas/lrs-catalog-1.json",
+  "title": "Linexa RootFS Catalog",
+  "description": "Canonical machine-readable catalog of LRS artifacts. Consumers must ignore unknown fields. A draft entry is not installable.",
+  "type": "object",
+  "required": ["schema_version", "catalog_version", "generated_at", "artifacts"],
+  "properties": {
+    "schema_version": {
+      "const": "lrs-catalog/1"
+    },
+    "catalog_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "spec_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "architecture": {
+      "type": "string",
+      "description": "LRS architecture identifier. LRS 1.x publishes arm64 only; the enum is extensible for a future major/minor.",
+      "enum": ["arm64", "x86_64", "i686", "riscv64"]
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["experimental", "stable"]
+    },
+    "compatibility": {
+      "type": "string",
+      "enum": ["experimental", "build-validated", "linexa-compatible", "device-verified"]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "https_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "artifact_format": {
+      "type": "string",
+      "enum": ["tar.xz", "tar.zst", "tar.gz", "tar"]
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "artifact_id",
+        "distro",
+        "release",
+        "architecture",
+        "channel",
+        "compatibility",
+        "artifact",
+        "linexa",
+        "provenance",
+        "deprecated",
+        "notes"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*$",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*$",
+          "minLength": 3,
+          "maxLength": 128,
+          "description": "Unique selectable catalog entry (for example 'debian-13-trixie'). Consumers that support it render one row per entry_id; consumers that do not fall back to distro.id. Optional so earlier lrs-catalog/1 documents still validate."
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable one-line description shown before download."
+        },
+        "publisher": {
+          "type": "string",
+          "description": "Who built and published this artifact (for example 'Linexa'). Not the upstream distribution."
+        },
+        "product": {
+          "type": "string",
+          "description": "Product the artifact is built for (for example 'Linexa Linux Workspace')."
+        },
+        "rootfs_standard": {
+          "type": "string",
+          "description": "Linexa RootFS Standard version this artifact conforms to (for example 'LRS 1.0')."
+        },
+        "compatibility_notes": {
+          "type": "string",
+          "description": "What was and was not verified for this artifact."
+        },
+        "distro": {
+          "type": "object",
+          "required": ["id", "name"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "family": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "description": "Canonical distribution family id. When present it must equal distro.id."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true
+        },
+        "release": {
+          "type": "object",
+          "required": ["version"],
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "codename": {
+              "type": "string"
+            },
+            "rolling": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": true
+        },
+        "architecture": {
+          "$ref": "#/$defs/architecture"
+        },
+        "channel": {
+          "$ref": "#/$defs/channel"
+        },
+        "compatibility": {
+          "$ref": "#/$defs/compatibility"
+        },
+        "draft": {
+          "type": "boolean",
+          "default": false,
+          "description": "Draft entries are not installable and must be ignored by consumers."
+        },
+        "artifact": {
+          "type": "object",
+          "required": [
+            "file_name",
+            "url",
+            "format",
+            "size_bytes",
+            "sha256",
+            "uncompressed_size_bytes",
+            "strip_components",
+            "archive_root"
+          ],
+          "properties": {
+            "file_name": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$"
+            },
+            "url": {
+              "$ref": "#/$defs/https_url"
+            },
+            "format": {
+              "$ref": "#/$defs/artifact_format"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483648
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "uncompressed_size_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "strip_components": {
+              "const": 0
+            },
+            "archive_root": {
+              "type": "string",
+              "enum": [".", "./"]
+            }
+          },
+          "additionalProperties": true
+        },
+        "linexa": {
+          "type": "object",
+          "required": ["min_app_version", "metadata_path", "checksum_required"],
+          "properties": {
+            "min_app_version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+            },
+            "metadata_path": {
+              "const": ".linexa.yaml"
+            },
+            "checksum_required": {
+              "const": true
+            },
+            "compatibility_report_url": {
+              "$ref": "#/$defs/https_url"
+            }
+          },
+          "additionalProperties": true
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "recipe",
+            "build_id",
+            "built_at",
+            "source_date_epoch",
+            "builder",
+            "package_count",
+            "package_inventory_sha256",
+            "sbom_url",
+            "licenses_url",
+            "build_report_url"
+          ],
+          "properties": {
+            "recipe": {
+              "type": "string",
+              "minLength": 1
+            },
+            "build_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "built_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source_date_epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "builder": {
+              "type": "string",
+              "minLength": 1
+            },
+            "package_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "package_inventory_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "sbom_url": {
+              "$ref": "#/$defs/https_url"
+            },
+            "licenses_url": {
+              "$ref": "#/$defs/https_url"
+            },
+            "build_report_url": {
+              "$ref": "#/$defs/https_url"
+            }
+          },
+          "additionalProperties": true
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["built-from-source", "vendor-tarball", "other"]
+            },
+            "urls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "verified_devices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["model", "android_version", "linexa_version", "verified_at"],
+            "properties": {
+              "model": {"type": "string"},
+              "android_version": {"type": "string"},
+              "linexa_version": {"type": "string"},
+              "verified_at": {"type": "string", "format": "date-time"},
+              "evidence_url": {"$ref": "#/$defs/https_url"},
+              "notes": {"type": "string"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "supersedes": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "deprecated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "replaced_by": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "signature": {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string"},
+            "url": {"$ref": "#/$defs/https_url"}
+          },
+          "additionalProperties": true
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "properties": {"draft": {"const": true}},
+              "required": ["draft"]
+            }
+          },
+          "then": {"required": ["published_at"]}
+        },
+        {
+          "if": {
+            "properties": {"deprecated": {"const": true}},
+            "required": ["deprecated"]
+          },
+          "then": {
+            "required": ["deprecated_at", "replaced_by", "notes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {"channel": {"const": "stable"}}
+          },
+          "then": {
+            "properties": {
+              "compatibility": {
+                "enum": ["linexa-compatible", "device-verified"]
+              },
+              "deprecated": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"compatibility": {"const": "device-verified"}}
+          },
+          "then": {
+            "required": ["verified_devices"],
+            "properties": {
+              "verified_devices": {"minItems": 1}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

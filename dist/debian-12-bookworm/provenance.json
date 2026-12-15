@@ -1,0 +1,83 @@
+{
+  "record_version": "lrs-provenance/1",
+  "entry_id": "debian-12-bookworm",
+  "artifact_id": "debian-12-bookworm-arm64-20261211-debian12-repro-6",
+  "publisher": "Linexa",
+  "product": "Linexa Linux Workspace",
+  "rootfs_standard": "LRS 1.0",
+  "upstream": {
+    "distribution": "Debian",
+    "release": "12",
+    "codename": "bookworm",
+    "note": "Debian is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the Debian publisher."
+  },
+  "build": {
+    "build_id": "20261211-debian12-repro-6",
+    "built_at": "2026-12-11T01:30:06Z",
+    "builder": "linexa-rootfs-local",
+    "host_arch": "aarch64",
+    "host_os": "Linux",
+    "source_date_epoch": 1767225600,
+    "recipe": "recipes/debian/bookworm/recipe.yaml",
+    "recipe_sha256": "dda39698e0765f2b5565d7c34b20605d71131f19f58d1daa96682dc34497f15b",
+    "reproducible": true,
+    "reproducibility_note": "Two independent builds with the same recipe and mirror state produced byte-identical archives; see build/repro-debian12-compare.json at build time.",
+    "normalization": {
+      "hardlinks_broken": 0,
+      "host_trees_removed": 0,
+      "l2s_removed": 4,
+      "special_files_removed": 0,
+      "symlinks_rewritten": 202
+    }
+  },
+  "artifact": {
+    "file_name": "debian-12-bookworm-arm64.tar.xz",
+    "format": "tar.xz",
+    "size_bytes": 36888720,
+    "sha256": "8bdd9fb0937e7b0dc8f79b4a83e035119c14d802ad22ae2843036a41e17e6dd5",
+    "uncompressed_size_bytes": 178124800,
+    "archive_root": "./",
+    "strip_components": 0
+  },
+  "contents": {
+    "packages": 98,
+    "package_inventory_sha256": "1651b911998c3742a2c062fc37a54dfc373cab7d15ffcdf1139a41be84746a0c",
+    "entries": 8368,
+    "regular_files": 6501,
+    "directories": 825,
+    "symlinks": 1042,
+    "elf_files": 723,
+    "elf_aarch64": 723,
+    "metadata_path": ".linexa.yaml",
+    "metadata_schema_version": 2,
+    "init_system": "none",
+    "root_password": "locked"
+  },
+  "verification": {
+    "archive": "pass",
+    "metadata": "pass",
+    "elf": "pass",
+    "pkgdb": "pass",
+    "proot": "pass",
+    "device": "not-run",
+    "errors": 0,
+    "warnings": 0,
+    "verified_at": "2026-12-15T00:00:00Z",
+    "verifier": "scripts/verify_archive.py"
+  },
+  "evidence_assets": {
+    "debian-12-bookworm-arm64.tar.xz": "8bdd9fb0937e7b0dc8f79b4a83e035119c14d802ad22ae2843036a41e17e6dd5",
+    "debian-12-bookworm-arm64.archive-verify.json": "abade7b0a69f063df43c29cf7d2aed1175a0838696211b28b8fff7ce49f3c2a1",
+    "debian-12-bookworm-arm64.build-report.json": "cef1682d7a9c62ce6dba2873e5a6bbcb7b32576886a3695b37ae1d2728139c68",
+    "debian-12-bookworm-arm64.packages.json": "1651b911998c3742a2c062fc37a54dfc373cab7d15ffcdf1139a41be84746a0c",
+    "debian-12-bookworm-arm64.sbom.spdx.json": "1834ec71e07af932c95349bcf601a6f66596f3d718568a3800a8e4abaac4bbd3",
+    "debian-12-bookworm-arm64.licenses.tar.xz": "50847ed4359250955a0a7251a32e4f6a18a5c8376ec9effa983fd608a1badb69"
+  },
+  "license": {
+    "status": "reviewed",
+    "build_scripts": "Apache-2.0 (this repository)",
+    "included_packages": "Debian package licenses are preserved inside the archive under /usr/share/doc/*/copyright and in the licenses bundle asset.",
+    "inventory": "debian-12-bookworm-arm64.licenses.tar.xz",
+    "note": "The archive redistributes unmodified Debian binary packages; Debian's copyright files travel with them."
+  }
+}

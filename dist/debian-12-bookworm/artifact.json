@@ -1,0 +1,65 @@
+{
+  "entry_id": "debian-12-bookworm",
+  "artifact_id": "debian-12-bookworm-arm64-20261211-debian12-repro-6",
+  "distro": {
+    "id": "debian",
+    "family": "debian",
+    "name": "Debian GNU/Linux"
+  },
+  "release": {
+    "version": "12",
+    "codename": "bookworm",
+    "rolling": false
+  },
+  "description": "Debian 12 (bookworm) ARM64 base system built by Linexa for Linexa Linux Workspace.",
+  "publisher": "Linexa",
+  "product": "Linexa Linux Workspace",
+  "rootfs_standard": "LRS 1.0",
+  "architecture": "arm64",
+  "channel": "experimental",
+  "compatibility": "linexa-compatible",
+  "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+  "draft": false,
+  "deprecated": false,
+  "published_at": "2026-12-15T00:00:00Z",
+  "artifact": {
+    "file_name": "debian-12-bookworm-arm64.tar.xz",
+    "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.tar.xz",
+    "format": "tar.xz",
+    "size_bytes": 36888720,
+    "sha256": "8bdd9fb0937e7b0dc8f79b4a83e035119c14d802ad22ae2843036a41e17e6dd5",
+    "uncompressed_size_bytes": 178124800,
+    "strip_components": 0,
+    "archive_root": "./"
+  },
+  "linexa": {
+    "min_app_version": "0.2.0",
+    "metadata_path": ".linexa.yaml",
+    "checksum_required": true,
+    "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.archive-verify.json"
+  },
+  "provenance": {
+    "recipe": "recipes/debian/bookworm/recipe.yaml",
+    "recipe_sha256": "dda39698e0765f2b5565d7c34b20605d71131f19f58d1daa96682dc34497f15b",
+    "build_id": "20261211-debian12-repro-6",
+    "built_at": "2026-12-11T01:30:06Z",
+    "source_date_epoch": 1767225600,
+    "builder": "linexa-rootfs-local",
+    "package_count": 98,
+    "package_inventory_sha256": "1651b911998c3742a2c062fc37a54dfc373cab7d15ffcdf1139a41be84746a0c",
+    "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.sbom.spdx.json",
+    "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.licenses.tar.xz",
+    "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.build-report.json"
+  },
+  "source": {
+    "kind": "built-from-source",
+    "notes": "Built by Linexa from official Debian archive sources with debootstrap; Linexa is the packager, not the upstream publisher of Debian.",
+    "urls": [
+      "https://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2023.3+deb12u2_all.deb",
+      "https://deb.debian.org/debian/pool/main/d/debootstrap/debootstrap_1.0.145.tar.gz"
+    ]
+  },
+  "verified_devices": [],
+  "supersedes": [],
+  "notes": "Initial public Linexa RootFS release. Reproducible build: two independent builds of the same recipe and mirror state produced byte-identical archives."
+}
