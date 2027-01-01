@@ -4,62 +4,62 @@
       "architecture": "arm64",
       "artifact": {
         "archive_root": "./",
-        "file_name": "debian-12-bookworm-arm64.tar.xz",
+        "file_name": "alpine-3.25.1-arm64.tar.xz",
         "format": "tar.xz",
-        "sha256": "8bdd9fb0937e7b0dc8f79b4a83e035119c14d802ad22ae2843036a41e17e6dd5",
-        "size_bytes": 36888720,
+        "sha256": "18e3974fabcf9b7e0aeb00e971af7e48863fb136fc6e63df878c3abd0af211b6",
+        "size_bytes": 3235440,
         "strip_components": 0,
-        "uncompressed_size_bytes": 178124800,
-        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.tar.xz"
+        "uncompressed_size_bytes": 9502720,
+        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.tar.xz"
       },
-      "artifact_id": "debian-12-bookworm-arm64-20261211-debian12-repro-6",
+      "artifact_id": "alpine-3.25.1-arm64-20270101-alpine-1",
       "channel": "experimental",
       "compatibility": "linexa-compatible",
-      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, apk database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
       "deprecated": false,
-      "description": "Debian 12 (bookworm) ARM64 base system built by Linexa for Linexa Linux Workspace.",
+      "description": "Alpine Linux 3.25.1 ARM64 minimal base system for Linexa Linux Workspace.",
       "distro": {
-        "family": "debian",
-        "id": "debian",
-        "name": "Debian GNU/Linux"
+        "family": "alpine",
+        "id": "alpine",
+        "name": "Alpine Linux"
       },
       "draft": false,
-      "entry_id": "debian-12-bookworm",
+      "entry_id": "alpine-3.25.1",
       "linexa": {
         "checksum_required": true,
-        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.archive-verify.json",
+        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.archive-verify.json",
         "metadata_path": ".linexa.yaml",
         "min_app_version": "0.2.0"
       },
-      "notes": "Initial public Linexa RootFS release. Reproducible build: two independent builds of the same recipe and mirror state produced byte-identical archives.",
+      "notes": "First Alpine Linux catalog entry. Built from the official 3.25.1 minirootfs plus ca-certificates via apk. Single build for this release; byte reproducibility is not claimed.",
       "product": "Linexa Linux Workspace",
       "provenance": {
-        "build_id": "20261211-debian12-repro-6",
-        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.build-report.json",
-        "builder": "linexa-rootfs-local",
-        "built_at": "2026-12-11T01:30:06Z",
-        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.licenses.tar.xz",
-        "package_count": 98,
-        "package_inventory_sha256": "1651b911998c3742a2c062fc37a54dfc373cab7d15ffcdf1139a41be84746a0c",
-        "recipe": "recipes/debian/bookworm/recipe.yaml",
-        "recipe_sha256": "dda39698e0765f2b5565d7c34b20605d71131f19f58d1daa96682dc34497f15b",
-        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-12-bookworm-arm64.sbom.spdx.json",
+        "build_id": "20270101-alpine-1",
+        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.build-report.json",
+        "builder": "linexa-rootfs",
+        "built_at": "2027-01-01T03:39:56Z",
+        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.licenses.tar.xz",
+        "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.manifest.json",
+        "package_count": 17,
+        "package_inventory_sha256": "ccfba296b083e6c3687c2fbbf55023fc5d6fdfef3ce05480771413aed3cb875a",
+        "recipe": "recipes/alpine/3.25/recipe.yaml",
+        "recipe_sha256": "fe77a19a17c34a3b664f81e9f6bc6e02b4bd922933f71b076a32bc2e643959a4",
+        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.sbom.spdx.json",
         "source_date_epoch": 1767225600
       },
-      "published_at": "2026-12-15T00:00:00Z",
+      "published_at": "2027-01-01T06:45:33Z",
       "publisher": "Linexa",
       "release": {
-        "codename": "bookworm",
+        "codename": "",
         "rolling": false,
-        "version": "12"
+        "version": "3.25.1"
       },
       "rootfs_standard": "LRS 1.0",
       "source": {
-        "kind": "built-from-source",
-        "notes": "Built by Linexa from official Debian archive sources with debootstrap; Linexa is the packager, not the upstream publisher of Debian.",
+        "kind": "vendor-tarball",
+        "notes": "Built by Linexa from the official Alpine minirootfs and Alpine repositories with apk; Linexa is the packager, not the upstream publisher of Alpine.",
         "urls": [
-          "https://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2023.3+deb12u2_all.deb",
-          "https://deb.debian.org/debian/pool/main/d/debootstrap/debootstrap_1.0.145.tar.gz"
+          "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz"
         ]
       },
       "supersedes": [],
@@ -69,20 +69,154 @@
       "architecture": "arm64",
       "artifact": {
         "archive_root": "./",
-        "file_name": "debian-13-trixie-arm64.tar.xz",
+        "file_name": "archlinux-rolling-arm64.tar.xz",
         "format": "tar.xz",
-        "sha256": "6d7e93f24d45fde0e74d0b7e0bc850a4de7079b1e8feef918d5c16e46a11e52a",
-        "size_bytes": 36655644,
+        "sha256": "5adfdc4878b1321bf2a4b12e1cf727054ce0c6363645ce77d1fc481d56cec7bf",
+        "size_bytes": 70660276,
         "strip_components": 0,
-        "uncompressed_size_bytes": 175523840,
-        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.tar.xz"
+        "uncompressed_size_bytes": 443289600,
+        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.tar.xz"
       },
-      "artifact_id": "debian-13-trixie-arm64-20261211-debian13-repro-10",
+      "artifact_id": "archlinux-rolling-arm64-20270101-arch-1",
       "channel": "experimental",
       "compatibility": "linexa-compatible",
-      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, pacman database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
       "deprecated": false,
-      "description": "Debian 13 (trixie) ARM64 base system built by Linexa for Linexa Linux Workspace.",
+      "description": "Arch Linux ARM (rolling) ARM64 minimal base system for Linexa Linux Workspace.",
+      "distro": {
+        "family": "archlinux",
+        "id": "archlinux",
+        "name": "Arch Linux ARM"
+      },
+      "draft": false,
+      "entry_id": "archlinux-rolling",
+      "linexa": {
+        "checksum_required": true,
+        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.archive-verify.json",
+        "metadata_path": ".linexa.yaml",
+        "min_app_version": "0.2.0"
+      },
+      "notes": "First Arch Linux ARM catalog entry. Official ALARM rootfs minimized to the pinned pacman dependency closure and upgraded via pacman; rolling release, so mirror state changes over time. Single build for this release; byte reproducibility is not claimed.",
+      "product": "Linexa Linux Workspace",
+      "provenance": {
+        "build_id": "20270101-arch-1",
+        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.build-report.json",
+        "builder": "linexa-rootfs",
+        "built_at": "2027-01-01T06:15:58Z",
+        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.licenses.tar.xz",
+        "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.manifest.json",
+        "package_count": 114,
+        "package_inventory_sha256": "0a28d3c381287f049c6a2d84602ac34e716f2f0d3b837fc06e32b18a6f38da45",
+        "recipe": "recipes/archlinux/rolling/recipe.yaml",
+        "recipe_sha256": "09207ff1049a2e37a45b71351d8d5985b2a7e228c7ec0910b670c3972d59349c",
+        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.sbom.spdx.json",
+        "source_date_epoch": 1767225600
+      },
+      "published_at": "2027-01-01T06:45:34Z",
+      "publisher": "Linexa",
+      "release": {
+        "codename": "",
+        "rolling": true,
+        "version": "rolling"
+      },
+      "rootfs_standard": "LRS 1.0",
+      "source": {
+        "kind": "vendor-tarball",
+        "notes": "Built by Linexa from the official Arch Linux ARM rootfs and repositories with pacman; Linexa is the packager, not the upstream publisher of Arch Linux ARM.",
+        "urls": [
+          "https://fl.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz.md5",
+          "https://fl.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
+        ]
+      },
+      "supersedes": [],
+      "verified_devices": []
+    },
+    {
+      "architecture": "arm64",
+      "artifact": {
+        "archive_root": "./",
+        "file_name": "debian-12-bookworm-arm64.tar.xz",
+        "format": "tar.xz",
+        "sha256": "7f6fd2745be9b2bed01525649bb0c69ec6dcd4283b04d35b01e60e90a89190dd",
+        "size_bytes": 29069884,
+        "strip_components": 0,
+        "uncompressed_size_bytes": 148203520,
+        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-12-bookworm-arm64.tar.xz"
+      },
+      "artifact_id": "debian-12-bookworm-arm64-20270101-debian12-1",
+      "channel": "experimental",
+      "compatibility": "linexa-compatible",
+      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg/apt database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+      "deprecated": false,
+      "description": "Debian 12 (bookworm) ARM64 minimal base system for Linexa Linux Workspace.",
+      "distro": {
+        "family": "debian",
+        "id": "debian",
+        "name": "Debian GNU/Linux"
+      },
+      "draft": false,
+      "entry_id": "debian-12-bookworm",
+      "linexa": {
+        "checksum_required": true,
+        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-12-bookworm-arm64.archive-verify.json",
+        "metadata_path": ".linexa.yaml",
+        "min_app_version": "0.2.0"
+      },
+      "notes": "Refreshed Debian 12 build with trimmed package set (kmod and locales removed), dpkg document/manpage/locale exclusions, and deterministic metadata. Replaces the lrs-2026.12.15 Debian 12 artifact; single build for this release, byte reproducibility not re-claimed.",
+      "product": "Linexa Linux Workspace",
+      "provenance": {
+        "build_id": "20270101-debian12-1",
+        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-12-bookworm-arm64.build-report.json",
+        "builder": "linexa-rootfs",
+        "built_at": "2027-01-01T06:18:53Z",
+        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-12-bookworm-arm64.licenses.tar.xz",
+        "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-12-bookworm-arm64.manifest.json",
+        "package_count": 94,
+        "package_inventory_sha256": "3098338e5205ebf77af9c0225dbe6b2b96d43036ee6866a7e9c36bebc3e888c3",
+        "recipe": "recipes/debian/bookworm/recipe.yaml",
+        "recipe_sha256": "6b044de7343b1878a40db21c6224ae72baa44b5a226c58dee131257cb4be66a3",
+        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-12-bookworm-arm64.sbom.spdx.json",
+        "source_date_epoch": 1767225600
+      },
+      "published_at": "2027-01-01T06:46:00Z",
+      "publisher": "Linexa",
+      "release": {
+        "codename": "bookworm",
+        "rolling": false,
+        "version": "12"
+      },
+      "rootfs_standard": "LRS 1.0",
+      "source": {
+        "kind": "built-from-source",
+        "notes": "Built by Linexa from official Debian archive sources with debootstrap; Linexa is the packager, not the upstream publisher of Debian GNU/Linux.",
+        "urls": [
+          "https://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2023.3+deb12u2_all.deb",
+          "https://deb.debian.org/debian/pool/main/d/debootstrap/debootstrap_1.0.145.tar.gz"
+        ]
+      },
+      "supersedes": [
+        "debian-12-bookworm-arm64-20261211-debian12-repro-6"
+      ],
+      "verified_devices": []
+    },
+    {
+      "architecture": "arm64",
+      "artifact": {
+        "archive_root": "./",
+        "file_name": "debian-13-trixie-arm64.tar.xz",
+        "format": "tar.xz",
+        "sha256": "717f49befd02b4337376dc48ae273cf16ca9c0f9d9fb92276efb315aa5ea8f3d",
+        "size_bytes": 28693972,
+        "strip_components": 0,
+        "uncompressed_size_bytes": 144824320,
+        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.tar.xz"
+      },
+      "artifact_id": "debian-13-trixie-arm64-20270101-debian13-1",
+      "channel": "experimental",
+      "compatibility": "linexa-compatible",
+      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg/apt database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+      "deprecated": false,
+      "description": "Debian 13 (trixie) ARM64 minimal base system for Linexa Linux Workspace.",
       "distro": {
         "family": "debian",
         "id": "debian",
@@ -92,26 +226,27 @@
       "entry_id": "debian-13-trixie",
       "linexa": {
         "checksum_required": true,
-        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.archive-verify.json",
+        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.archive-verify.json",
         "metadata_path": ".linexa.yaml",
         "min_app_version": "0.2.0"
       },
-      "notes": "Initial public Linexa RootFS release. Reproducible build: two independent builds of the same recipe and mirror state produced byte-identical archives.",
+      "notes": "Refreshed Debian 13 build with trimmed package set (kmod and locales removed), dpkg document/manpage/locale exclusions, and deterministic metadata. Replaces the lrs-2026.12.15 Debian 13 artifact; single build for this release, byte reproducibility not re-claimed.",
       "product": "Linexa Linux Workspace",
       "provenance": {
-        "build_id": "20261211-debian13-repro-10",
-        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.build-report.json",
-        "builder": "linexa-rootfs-local",
-        "built_at": "2026-12-11T01:53:40Z",
-        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.licenses.tar.xz",
-        "package_count": 88,
-        "package_inventory_sha256": "4b20e6e30d3d10a7a70b4580240a5af7f4adfffd7c72cbf93754d79c0b5b25ce",
+        "build_id": "20270101-debian13-1",
+        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.build-report.json",
+        "builder": "linexa-rootfs",
+        "built_at": "2027-01-01T06:18:54Z",
+        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.licenses.tar.xz",
+        "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.manifest.json",
+        "package_count": 84,
+        "package_inventory_sha256": "ca96047dab63c6a5d8b27d59801959f6f2bbe936bc75b57a6983a306268938f0",
         "recipe": "recipes/debian/trixie/recipe.yaml",
-        "recipe_sha256": "84f495b2540de8670f16a095351fb4bc6051352ad66f3c293d3861ae4015ef59",
-        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.sbom.spdx.json",
+        "recipe_sha256": "21b3f85eabe6ff665a2181a505d05735d360691d5a45f539b1eca22782577128",
+        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.sbom.spdx.json",
         "source_date_epoch": 1767225600
       },
-      "published_at": "2026-12-15T00:00:00Z",
+      "published_at": "2027-01-01T06:46:01Z",
       "publisher": "Linexa",
       "release": {
         "codename": "trixie",
@@ -121,18 +256,150 @@
       "rootfs_standard": "LRS 1.0",
       "source": {
         "kind": "built-from-source",
-        "notes": "Built by Linexa from official Debian archive sources with debootstrap; Linexa is the packager, not the upstream publisher of Debian.",
+        "notes": "Built by Linexa from official Debian archive sources with debootstrap; Linexa is the packager, not the upstream publisher of Debian GNU/Linux.",
         "urls": [
           "https://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2025.1_all.deb",
           "https://deb.debian.org/debian/pool/main/d/debootstrap/debootstrap_1.0.145.tar.gz"
+        ]
+      },
+      "supersedes": [
+        "debian-13-trixie-arm64-20261211-debian13-repro-10"
+      ],
+      "verified_devices": []
+    },
+    {
+      "architecture": "arm64",
+      "artifact": {
+        "archive_root": "./",
+        "file_name": "fedora-45-arm64.tar.xz",
+        "format": "tar.xz",
+        "sha256": "f0bb480cacc5aff98adfded5730012ce8b3da083d1034d0045026863e546c6eb",
+        "size_bytes": 27835512,
+        "strip_components": 0,
+        "uncompressed_size_bytes": 115496960,
+        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.tar.xz"
+      },
+      "artifact_id": "fedora-45-arm64-20270101-fedora-1",
+      "channel": "experimental",
+      "compatibility": "linexa-compatible",
+      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, rpm/dnf5 database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+      "deprecated": false,
+      "description": "Fedora Linux 45 ARM64 minimal base system for Linexa Linux Workspace.",
+      "distro": {
+        "family": "fedora",
+        "id": "fedora",
+        "name": "Fedora Linux"
+      },
+      "draft": false,
+      "entry_id": "fedora-45",
+      "linexa": {
+        "checksum_required": true,
+        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.archive-verify.json",
+        "metadata_path": ".linexa.yaml",
+        "min_app_version": "0.2.0"
+      },
+      "notes": "First Fedora Linux catalog entry. Built from the official Fedora 45 Minimal Container OCI image with procps-ng, tar, and gzip added and packages upgraded via DNF5. Single build for this release; byte reproducibility is not claimed.",
+      "product": "Linexa Linux Workspace",
+      "provenance": {
+        "build_id": "20270101-fedora-1",
+        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.build-report.json",
+        "builder": "linexa-rootfs",
+        "built_at": "2027-01-01T06:12:34Z",
+        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.licenses.tar.xz",
+        "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.manifest.json",
+        "package_count": 112,
+        "package_inventory_sha256": "83d7e2a214e40741d77363d51e7fc126e3412e94e069556dca24f87cee221fd0",
+        "recipe": "recipes/fedora/45/recipe.yaml",
+        "recipe_sha256": "09f1ac845cb29d5f83d87ffdcc07db076259d2b5cb314041aeb8a656ed1de413",
+        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.sbom.spdx.json",
+        "source_date_epoch": 1767225600
+      },
+      "published_at": "2027-01-01T06:45:33Z",
+      "publisher": "Linexa",
+      "release": {
+        "codename": "",
+        "rolling": false,
+        "version": "45"
+      },
+      "rootfs_standard": "LRS 1.0",
+      "source": {
+        "kind": "vendor-tarball",
+        "notes": "Built by Linexa from the official Fedora Minimal Container OCI image and Fedora repositories with DNF5; Linexa is the packager, not the upstream publisher of Fedora Linux.",
+        "urls": [
+          "https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Container/aarch64/images/Fedora-Container-Base-Generic-Minimal-45-1.4.aarch64.oci.tar.xz"
+        ]
+      },
+      "supersedes": [],
+      "verified_devices": []
+    },
+    {
+      "architecture": "arm64",
+      "artifact": {
+        "archive_root": "./",
+        "file_name": "ubuntu-24.04-arm64.tar.xz",
+        "format": "tar.xz",
+        "sha256": "3b337a3872f3dc55298d011d5ac8236a7396e39553270adc2cedd2ec3110fdb4",
+        "size_bytes": 18307152,
+        "strip_components": 0,
+        "uncompressed_size_bytes": 105400320,
+        "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.tar.xz"
+      },
+      "artifact_id": "ubuntu-24.04-arm64-20270101-ubuntu-1",
+      "channel": "experimental",
+      "compatibility": "linexa-compatible",
+      "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg/apt database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+      "deprecated": false,
+      "description": "Ubuntu 24.04 LTS (noble) ARM64 base system for Linexa Linux Workspace.",
+      "distro": {
+        "family": "ubuntu",
+        "id": "ubuntu",
+        "name": "Ubuntu"
+      },
+      "draft": false,
+      "entry_id": "ubuntu-24.04-noble",
+      "linexa": {
+        "checksum_required": true,
+        "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.archive-verify.json",
+        "metadata_path": ".linexa.yaml",
+        "min_app_version": "0.2.0"
+      },
+      "notes": "First Ubuntu catalog entry. Built from the official Ubuntu Base 24.04.5 rootfs with ca-certificates installed and packages upgraded via APT over HTTPS. Single build for this release; byte reproducibility is not claimed.",
+      "product": "Linexa Linux Workspace",
+      "provenance": {
+        "build_id": "20270101-ubuntu-1",
+        "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.build-report.json",
+        "builder": "linexa-rootfs",
+        "built_at": "2027-01-01T06:19:18Z",
+        "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.licenses.tar.xz",
+        "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.manifest.json",
+        "package_count": 93,
+        "package_inventory_sha256": "cc95e30be107aee6f6a9677c47a4eb81f8788ed5d1aa5e9eac37f5f007484bdf",
+        "recipe": "recipes/ubuntu/noble/recipe.yaml",
+        "recipe_sha256": "7ef66105a7d2cd0b4b37c61cbe128da49c2e735be059b4ba8894d3d194641876",
+        "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.sbom.spdx.json",
+        "source_date_epoch": 1767225600
+      },
+      "published_at": "2027-01-01T06:45:34Z",
+      "publisher": "Linexa",
+      "release": {
+        "codename": "noble",
+        "rolling": false,
+        "version": "24.04"
+      },
+      "rootfs_standard": "LRS 1.0",
+      "source": {
+        "kind": "vendor-tarball",
+        "notes": "Built by Linexa from the official Ubuntu Base rootfs and Ubuntu archive packages with APT; Linexa is the packager, not the upstream publisher of Ubuntu.",
+        "urls": [
+          "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04.5/release/ubuntu-base-24.04.5-base-arm64.tar.gz"
         ]
       },
       "supersedes": [],
       "verified_devices": []
     }
   ],
-  "catalog_version": "1.0.0",
-  "generated_at": "2026-12-15T00:00:00Z",
+  "catalog_version": "1.1.0",
+  "generated_at": "2027-01-01T09:49:39Z",
   "notes": "Published Linexa RootFS catalog. Entries are generated from dist/<entry-id>/artifact.json by scripts/generate_catalog.py. Every artifact URL points at an immutable GitHub Release asset; every SHA-256 is the digest of that exact asset. Draft entries are not installable.",
   "schema_version": "lrs-catalog/1",
   "spec_version": "1.0.0"

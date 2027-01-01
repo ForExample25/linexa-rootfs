@@ -6,23 +6,26 @@ normative for producers.
 
 ## 1. Reference host
 
-The reference build host is a non-root aarch64 Android/Termux environment:
+The reference build host is a non-root aarch64 Android/Termux or Linux environment:
 
 | Tool | Minimum / reference | Notes |
 |---|---|---|
 | CPU | aarch64 | No cross-compilation for LRS 1.x |
-| `debootstrap` | 1.0.145 | The Termux package; pinned in the recipe |
-| `proot` | Termux build with `--link2symlink` | Required for stage 2 |
-| `tar` | GNU tar | GNU format for determinism |
-| `xz` | 5.x | Deterministic single-thread mode |
-| `zstd` | 1.5.x | Optional |
+| `proot` | Termux/Linux build with `--link2symlink` | Required for guest execution |
+| `debootstrap` | 1.0.145 | Required only for Debian recipes; pinned in the recipe |
+| `tar`, `xz`, `zstd`, `gzip`, `ar` | distribution versions | Archive/extraction/checksum tooling |
+| `curl` | current | Downloads pinned sources into the build cache |
 | `python3` | 3.11+ | Build, normalization, SBOM, validation |
+| PyYAML, jsonschema | current | Recipe and schema handling |
 | `sha256sum` | coreutils | Artifact checksums |
-| Network | HTTPS/HTTP to the declared mirror | Recorded in the build report |
+| Network | HTTPS/HTTP to the declared mirrors | Sources and mirrors recorded in the build report |
 
 The build MUST NOT require host root, host mounts, host hardlinks, Docker, a VM, a Linux
-namespace, or a kernel module. Android app-private storage denies hardlinks, so stage 2
-uses PRoot `--link2symlink` and normalization removes the resulting artifacts.
+namespace, or a kernel module. Android app-private storage denies hardlinks, so guest
+stages use PRoot `--link2symlink` and normalization removes the resulting artifacts.
+Each guest package manager runs inside PRoot using the distribution's own tools; the
+host package manager is never used for guest packages. Fedora builds start from the
+official Minimal Container OCI layer and run DNF5 inside the guest.
 
 ## 2. Repository and workspace layout
 
@@ -33,7 +36,7 @@ linexa-rootfs/
 │   ├── recipe.yaml
 │   ├── packages.txt
 │   ├── linexa.yaml
-│   └── sources.list
+│   └── sources.list            # Debian family where applicable
 ├── scripts/
 ├── spec/
 ├── tests/
@@ -59,19 +62,20 @@ distro:
   name: Debian GNU/Linux
   version: "12"
   codename: bookworm
+  rolling: false
 architecture: arm64
 builder:
-  type: debootstrap
+  type: debootstrap          # debootstrap | ubuntu-base | alpine | archlinux | fedora
   version: "1.0.145"
   suite: bookworm
   mirror: https://deb.debian.org/debian
   components: [main]
   variant: minbase
-  include: [procps, kmod, locales, adduser, ca-certificates, debian-archive-keyring]
+  include: [procps, adduser, ca-certificates, debian-archive-keyring]
 package_manifest: packages.txt
 metadata: linexa.yaml
 normalization:
-  host_path_markers: ["/data/data/com.termux"]
+  host_path_markers: ["/data/data/com.termux", "/data/user/0"]
   remove_empty_host_trees: ["data"]
   rewrite_host_symlinks: true
   remove_l2s: true
@@ -87,74 +91,75 @@ license_policy:
   block_non_free: true
 ```
 
-The recipe MUST name the exact suite and package set. A floating suite or `latest` URL is
-forbidden for a stable artifact.
+The recipe MUST name the exact upstream release/source and package set. A floating
+suite or `latest` URL is forbidden for a stable artifact. Builder-specific fields:
+
+| `builder.type` | Required inputs | Notes |
+|---|---|---|
+| `debootstrap` | `suite`, `mirror`, `version`, `keyring_version`/`keyring_mirror` | Optional `debootstrap_url`/`debootstrap_sha256`; pinned keyring package; upstream debootstrap replaces the Termux script before stage 2 |
+| `ubuntu-base` | `url`, `sha256`, `mirror`, `suites`, `security_suites`, `components` | Bootstraps over HTTP until `ca-certificates` is installed, then switches to HTTPS |
+| `alpine` | `url`, `sha256`, `repositories` | Official minirootfs plus `apk add`; repositories pinned to release branch |
+| `archlinux` | `url`, `md5_url`/`md5`, `mirrors`, `keep_packages` | Computes the pacman dependency closure of `keep_packages`, removes other base packages, upgrades, recomputes closure, patches `pacman.conf` for PRoot (`DownloadUser = root`, sandbox disabled) |
+| `fedora` | `url`, `sha256` | Extracts the official Minimal Container OCI layer, installs `include` packages and upgrades with DNF5 |
 
 ## 4. Build stages
 
 ### 4.1 Stage 0 — Preflight
 
 - Verify host architecture is aarch64.
-- Verify tools and versions.
+- Verify required tools for the selected builder.
 - Validate the recipe, package list, and metadata.
 - Create a fresh workspace under `build/<artifact-id>/`.
 - Record the recipe SHA-256, tool versions, start time, and source URLs.
 
-### 4.2 Stage 1 — Foreign debootstrap
+### 4.2 Stage 1 — Native bootstrap
 
-```sh
-debootstrap \
-  --arch=arm64 \
-  --foreign \
-  --variant=minbase \
-  --merged-usr \
-  --keyring=<extracted debian-archive-keyring.gpg> \
-  --include=<recipe include list> \
-  <suite> <rootfs> <mirror>
-```
+Each builder uses the distribution's native bootstrap path, not a generic rootfs hack:
 
-- Extract the keyring from the official `debian-archive-keyring` package.
-- Pin the keyring package version when the recipe requires byte reproducibility.
-- Do not use the host’s package manager inside the guest.
+- **Debian (`debootstrap`)** — download and verify the pinned keyring package and
+  upstream debootstrap tarball; run `debootstrap --arch=arm64 --foreign`; run the
+  upstream second stage under PRoot (`-0`, `--link2symlink`, `env -u LD_PRELOAD`);
+  preserve stage-1 `/debootstrap` metadata and overlay the pinned upstream scripts.
+  Apply neutral configuration, install packages, update APT sources to HTTPS with
+  `main` only, and clean APT lists/caches.
+- **Ubuntu (`ubuntu-base`)** — download the pinned Ubuntu Base tarball and verify its
+  SHA-256; extract; configure neutral base; install declared packages and upgrade over
+  HTTP until `ca-certificates` is present; rewrite sources to HTTPS and run
+  `apt-get check`.
+- **Alpine (`alpine`)** — download and verify the pinned minirootfs tarball; extract;
+  write the pinned repositories file; run `apk update` and install declared packages
+  (`ca-certificates`).
+- **Arch Linux ARM (`archlinux`)** — download the official ALARM rootfs (MD5
+  verification when configured); initialize/populate the pacman keyring; compute the
+  dependency closure of `keep_packages`; remove non-closure packages; run
+  `pacman -Syu`; recompute and enforce the closure; patch `pacman.conf` only through
+  supported options needed for PRoot; clean pacman caches and sync DBs.
+- **Fedora (`fedora`)** — download and verify the pinned Fedora Minimal Container OCI
+  archive; extract the rootfs layer safely (including whiteouts); install declared
+  packages and upgrade with DNF5; clean caches and logs.
 
-### 4.3 Stage 2 — Second stage under PRoot
+### 4.3 Stage 2 — Base configuration
 
-- Replace the guest’s Termux-patched debootstrap with the pristine upstream
-  `debootstrap_<version>` script, functions, and scripts.
-- Clear `var/lib/dpkg/status` and `var/lib/dpkg/updates/*` so the upstream second stage
-  starts clean.
-- Run:
+Apply neutral, portable configuration (`BuildContext.configure_base`):
 
-```sh
-env -u LD_PRELOAD proot --link2symlink -0 -r "$ROOTFS" -w / \
-  -b /dev -b /proc -b /sys \
-  /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=xterm \
-  DEBIAN_FRONTEND=noninteractive \
-  /bin/sh /debootstrap/debootstrap --second-stage
-```
-
-- `-0` is required for dpkg’s chown/mknod emulation.
-- `--link2symlink` is required because the host filesystem denies hardlinks.
-- `env -u LD_PRELOAD` is required on Termux: the host’s exec shim is invalid
-  inside the guest and otherwise makes the guest dynamic loader fail.
-- The script is interpreted by the guest shell directly; do not rely on shebang
-  resolution outside the guest.
-
-### 4.4 Stage 3 — Configuration
-
-Apply neutral, portable configuration:
-
-- `/etc/hostname`: the distribution’s generic name, never the device name.
+- `/etc/hostname`: the distribution's generic name, never the device name.
 - `/etc/hosts`: localhost entries only.
 - `/etc/resolv.conf`: a regular file with public resolvers, or absent. The app replaces
   it at install time.
-- `/etc/apt/sources.list` (or equivalent): HTTPS where supported, release-pinned.
+- Package-manager sources: HTTPS where supported, release-pinned, and restricted to the
+  recipe's allowed components.
 - `/etc/machine-id`: empty.
-- `/etc/mtab`: symlink to `/proc/self/mounts` for Debian-family images.
-- `/tmp`: directory mode 1777.
+- `/tmp`: directory mode 1777; `/root` 0700; `/home` 0755.
 - `/proc`, `/sys`, `/dev`, `/run`, `/dev/shm`: empty directories.
-- Remove `debootstrap/`, APT lists, archives, logs, and temporary files.
+- Remove build caches, logs, and temporary files.
 - Do not create `linexa`, `/home/linexa`, or any runtime state.
+
+### 4.4 Stage 3 — Package database and manager checks
+
+Run checks inside the guest before normalization: `dpkg --audit` and `apt-get check`
+(Debian/Ubuntu), `apk info` (Alpine), `pacman -Dk` (Arch), and `rpm --verifydb` plus
+`dnf --version` (Fedora). Collect package inventories as JSON (and RPM metadata for
+Fedora) and fail on any inconsistency.
 
 ### 4.5 Stage 4 — Normalization
 
@@ -165,7 +170,8 @@ Run `scripts/normalize_rootfs.py`. It MUST:
 2. Resolve L2S chains:
    - find symlinks whose name or target contains `.l2s.`,
    - resolve the final regular target,
-   - choose the public canonical path,
+   - choose the public canonical path (prefer the original basename for RPM hardlink
+     artifacts, avoid `.build-id` metadata aliases),
    - rename the payload to the canonical path,
    - replace other public links with relative symlinks,
    - remove the `.l2s.*` entries.
@@ -179,18 +185,17 @@ Run `scripts/normalize_rootfs.py`. It MUST:
 9. Enforce `/tmp` and `/var/tmp` mode 1777, `/root` 0700, `/home` 0755.
 10. Install the curated `.linexa.yaml`.
 11. Remove build-time caches that change independently of package versions:
-    `var/cache/apt/pkgcache.bin`, `var/cache/apt/srcpkgcache.bin`, and
+    APT/DNF/pacman/apk caches, package-manager sync/history files, and
     `var/cache/ldconfig/aux-cache`.
 12. Set every `etc/shadow` “last change” day field to `0`. The base image has no
     password aging and all base accounts are locked; the field otherwise records the
     build date and breaks reproducibility.
 13. Fail on any remaining forbidden path.
 
-Because guest checks such as `apt-get check` run after normalization and recreate
-`var/cache/apt/*.bin`, the build MUST run `normalize_rootfs.py
---reproducible-cleanup-only` as the last mutation before archiving. This keeps one
-implementation of the cleanup rules and guarantees the archive matches the recipe’s
-reproducible output.
+Because guest checks run after normalization and can recreate caches/logs, the build
+MUST run `normalize_rootfs.py --reproducible-cleanup-only` as the last mutation before
+archiving. This keeps one implementation of the cleanup rules and guarantees the
+archive matches the recipe’s reproducible output.
 
 Normalization is not allowed to hide a build error. If a symlink chain or hardlink cannot
 be resolved safely, the build fails.
@@ -202,51 +207,57 @@ Use `scripts/archive_rootfs.py`:
 - sorted entries,
 - `./` prefix,
 - GNU tar format,
-- uid 0 and the recipe’s group exceptions,
+- uid 0 and the recipe’s group exceptions resolved from the rootfs's own `/etc/group`,
 - mtimes clamped to `SOURCE_DATE_EPOCH` (default `2026-01-01T00:00:00Z`),
 - no device nodes,
 - hardlinks materialized as regular files,
-- deterministic compression (single-thread xz by default),
+- deterministic compression (single-thread xz level 6 by default),
 - SHA-256 of the compressed bytes.
 
 The archive MUST be written outside the rootfs tree.
 
 ### 4.7 Stage 6 — Evidence
 
-Generate:
+The unified pipeline generates/stages:
 
-- `build-report.json`,
-- `packages.json`,
-- `sbom.spdx.json`,
-- `licenses.tar.xz` or `licenses/` plus an index,
-- `SHA256SUMS`,
-- `evidence/proot-smoke.log` (for `linexa-compatible`),
-- `evidence/archive-verify.log`,
-- `evidence/elf-check.log`.
+- `build-report.json` and `manifest.json`,
+- `packages.json` plus package-manager inventory/check logs,
+- `sbom.spdx.json` (SPDX JSON; `dpkg`, `rpm`, `apk`, `pacman` inventories),
+- `licenses.tar.xz` plus inventory summary,
+- `evidence/archive-report.json` and `evidence/archive-verify.json`,
+- `evidence/elf-check.log`, `evidence/normalize-report.json`,
+- `evidence/proot-smoke.log` (extracted archive under host PRoot),
+- `SHA256SUMS` in the local staging directory.
 
 The release is not complete until every evidence file is present and referenced by the
-catalog entry.
+catalog entry. Host PRoot smoke tests are not device acceptance.
 
 ## 5. Determinism rules
 
 - Use a fixed `SOURCE_DATE_EPOCH` for a release line, or record the chosen epoch in the
-  build report.
+  build report (`lrs-2027.01.01` uses `1767225600`).
 - Sort all archive entries.
 - Do not embed wall-clock timestamps in generated files. Use the build timestamp only in
-  the build report, not in the artifact.
+  the build report/evidence, not in the artifact.
 - Use `xz -6 -T1` or `zstd -19 -T1`; do not use multi-threaded compression for a stable
   artifact unless the build report proves byte-identical output.
 - Record compressor name/version and settings.
-- Record the SHA-256 of every downloaded input.
-- Prefer a Debian snapshot for byte-level reproducibility; if not used, record resolved
-  package versions and the mirror state.
+- Record the SHA-256 (and MD5 where upstream publishes only MD5) of every downloaded
+  input.
+- Prefer snapshot mirrors for byte-level reproducibility; if not used, record resolved
+  package versions and the mirror state. Rolling Arch and live Ubuntu/Fedora/Alpine
+  repositories cannot promise byte reproducibility across time; a release without two
+  clean comparisons states that explicitly instead of claiming reproducibility.
 
 ## 6. Ownership map
 
-The default is uid 0 / gid 0. Debian-family exceptions are listed in
-`scripts/lib/ownership.py` and MUST be recorded in the build report:
+The default is uid 0 / gid 0. Group exceptions are listed in
+`scripts/lib/ownership.py`; group ids are resolved from each rootfs's own `/etc/group`
+(Alpine, Arch, Debian, Fedora, and Ubuntu do not all use the same gids), with the
+historical Debian values as fixture fallback. These exceptions MUST be recorded in the
+build report/ownership map:
 
-| Path | gid | group | mode override |
+| Path | fallback gid | group | mode override |
 |---|---:|---|---|
 | `etc/shadow` | 42 | shadow | — |
 | `etc/gshadow` | 42 | shadow | — |
@@ -290,12 +301,12 @@ See `spec/lrs-build-report.schema.json`. At minimum:
   "build_id": "20261210T120000Z-1",
   "built_at": "2026-12-10T12:00:00Z",
   "source_date_epoch": 1767225600,
-  "builder": {"name": "linexa-rootfs-ci", "host_arch": "aarch64"},
+  "builder": {"name": "linexa-rootfs", "type": "debootstrap", "host_arch": "aarch64"},
   "tools": {"debootstrap": "1.0.145", "proot": "5.4.0", "xz": "5.6.2", "python": "3.12"},
   "distro": {"id": "debian", "version": "12", "codename": "bookworm"},
   "architecture": "arm64",
   "sources": [{"url": "…", "sha256": "…", "bytes": 123}],
-  "packages": {"count": 88, "inventory_sha256": "…"},
+  "packages": {"count": 94, "inventory_sha256": "…"},
   "artifact": {"file_name": "…", "sha256": "…", "size_bytes": 123, "uncompressed_size_bytes": 456},
   "normalization": {"l2s_removed": 6, "host_trees_removed": 1, "hardlinks_broken": 0},
   "verification": {"archive": "pass", "metadata": "pass", "elf": "pass", "pkgdb": "pass", "proot": "pass"},

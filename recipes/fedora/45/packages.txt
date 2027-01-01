@@ -1,0 +1,7 @@
+# Packages installed on top of the official Fedora 45 Minimal Container image via DNF5.
+# This list must match recipe.yaml builder.include.
+# procps-ng: ps/free for Linexa system-info shortcuts.
+# tar, gzip: standard archive tools (not in Fedora Minimal by default).
+procps-ng
+tar
+gzip

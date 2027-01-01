@@ -67,10 +67,13 @@ jobs:
               url = record["artifact"]["url"]
               if not url.startswith(expected):
                   problems.append(f"{entry}: {url} is not under {expected}")
-              for key in ("build_report_url", "sbom_url", "licenses_url"):
+              for key in ("build_report_url", "sbom_url", "licenses_url", "manifest_url"):
                   value = record["provenance"][key]
-                  if f"/releases/download/{tag}/" not in value:
-                      problems.append(f"{entry}: provenance.{key} is not in {tag}")
+                  if not value.startswith(expected):
+                      problems.append(f"{entry}: provenance.{key} is not under {expected}")
+              value = record["linexa"].get("compatibility_report_url", "")
+              if not value.startswith(expected):
+                  problems.append(f"{entry}: linexa.compatibility_report_url is not under {expected}")
           if problems:
               print("\n".join(f"error: {p}" for p in problems), file=sys.stderr)
               raise SystemExit(1)
@@ -80,20 +83,47 @@ jobs:
       - name: Assets are downloadable (release must exist)
         env:
           TAG: ${{ inputs.tag }}
+          REPO: ${{ inputs.repo }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$TAG" --repo "${{ inputs.repo }}" --json assets \
+          gh release view "$TAG" --repo "$REPO" --json assets \
             --jq '.assets[].name' > /tmp/assets.txt || {
               echo "release $TAG does not exist yet; publish it, then re-run this job" >&2
               exit 1
             }
           sort /tmp/assets.txt
-          for required in SHA256SUMS; do
-            grep -qx "$required" /tmp/assets.txt || {
-              echo "release is missing asset $required" >&2
-              exit 1
-            }
-          done
+          python3 - "$TAG" <<'PY'
+          import json, sys
+          tag = sys.argv[1]
+          catalog = json.load(open("catalog/catalog.json", encoding="utf-8"))
+          required = {"SHA256SUMS"}
+          for record in catalog["artifacts"]:
+              if record.get("draft"):
+                  continue
+              file_name = record["artifact"]["file_name"]
+              stem = file_name
+              for suffix in (".tar.xz", ".tar.zst", ".tar.gz", ".tar"):
+                  if stem.endswith(suffix):
+                      stem = stem[: -len(suffix)]
+                      break
+              required.add(file_name)
+              for asset in (
+                  "archive-verify.json",
+                  "build-report.json",
+                  "manifest.json",
+                  "packages.json",
+                  "sbom.spdx.json",
+                  "licenses.tar.xz",
+              ):
+                  required.add(f"{stem}.{asset}")
+          present = set(open("/tmp/assets.txt", encoding="utf-8").read().split())
+          missing = sorted(required - present)
+          if missing:
+              print(f"release {tag} is missing assets:", file=sys.stderr)
+              print("\n".join(f"  {name}" for name in missing), file=sys.stderr)
+              raise SystemExit(1)
+          print(f"release {tag} has all {len(required)} required assets")
+          PY
 
       - name: Digest of every published archive matches the catalog
         env:

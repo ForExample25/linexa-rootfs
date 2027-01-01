@@ -1,0 +1,115 @@
+name: build-rootfs
+
+# Manual only. This workflow builds and uploads GitHub Actions artifacts for
+# review; it never creates a GitHub Release or publishes a catalog entry.
+on:
+  workflow_dispatch:
+    inputs:
+      recipe:
+        description: "Recipe path, or all"
+        required: true
+        default: "all"
+      build_id:
+        description: "Build ID (UTC timestamp suffix), blank for current UTC"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      build_id: ${{ steps.plan.outputs.build_id }}
+    steps:
+      - id: plan
+        env:
+          RECIPE: ${{ inputs.recipe }}
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          recipes = {
+              "debian-12": "recipes/debian/bookworm/recipe.yaml",
+              "debian-13": "recipes/debian/trixie/recipe.yaml",
+              "ubuntu-24.04": "recipes/ubuntu/noble/recipe.yaml",
+              "alpine-3.25.1": "recipes/alpine/3.25/recipe.yaml",
+              "archlinux-rolling": "recipes/archlinux/rolling/recipe.yaml",
+              "fedora-45": "recipes/fedora/45/recipe.yaml",
+          }
+          requested = os.environ.get("RECIPE", "all").strip()
+          if requested == "all":
+              selected = recipes
+          else:
+              matches = {k: v for k, v in recipes.items() if v == requested}
+              if not matches:
+                  raise SystemExit(
+                      f"unknown recipe {requested!r}; choose 'all' or one of: "
+                      + ", ".join(sorted(recipes.values()))
+                  )
+              selected = matches
+          build_id = os.environ.get("BUILD_ID", "").strip()
+          if not build_id:
+              build_id = subprocess.check_output(
+                  ["date", "-u", "+%Y%m%dT%H%M%SZ-ci"], text=True
+              ).strip()
+          build_id = re.sub(r"[^A-Za-z0-9._-]+", "-", build_id).strip("-") or "1"
+          matrix = {"include": [{"name": name, "recipe": path} for name, path in selected.items()]}
+          out = os.environ["GITHUB_OUTPUT"]
+          with open(out, "a", encoding="utf-8") as handle:
+              handle.write(f"matrix={json.dumps(matrix)}\n")
+              handle.write(f"build_id={build_id}\n")
+          print(f"build_id={build_id}")
+          print(f"recipes={list(selected.values())}")
+          PY
+
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tooling
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install PyYAML jsonschema
+      - name: Validate
+        run: |
+          python3 tests/run_tests.py
+          python3 scripts/validate_catalog.py
+          python3 scripts/generate_catalog.py --check
+
+  build:
+    needs: [plan, validate]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    # GitHub's public ARM64 runner. If unavailable, run the same command on an
+    # aarch64 host instead; do not cross-build silently.
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debootstrap proot xz-utils zstd curl binutils
+          python3 -m pip install --upgrade pip
+          python3 -m pip install PyYAML jsonschema
+      - name: Build ${{ matrix.name }}
+        env:
+          LRS_BUILD_ID: ${{ needs.plan.outputs.build_id }}
+        run: |
+          python3 scripts/build_rootfs.py "${{ matrix.recipe }}" --build-id "$LRS_BUILD_ID"
+      - name: Upload staged evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: lrs-${{ matrix.name }}-build
+          path: dist/*-${{ needs.plan.outputs.build_id }}
+          if-no-files-found: error
+          retention-days: 14

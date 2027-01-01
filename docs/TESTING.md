@@ -62,7 +62,10 @@ The suite MUST cover:
 
 ### 2.4 Package database and inventory
 
-- Debian: `dpkg --audit` is clean; `apt-get check` exits 0.
+- Debian/Ubuntu: `dpkg --audit` is clean; `apt-get check` exits 0.
+- Alpine: `apk info` succeeds; `apk-tools`, `busybox`, and the CA bundle are present.
+- Arch Linux ARM: `pacman -Q` succeeds and `pacman -Dk` reports no dependency errors.
+- Fedora: `rpm --verifydb` succeeds and `rpm -q rpm dnf5 bash coreutils` finds the manager and base tools.
 - Every package in `packages.json` exists in the package database.
 - Every installed package appears in the inventory.
 - The SBOM package list matches the inventory.
@@ -133,19 +136,45 @@ Checks:
 
 - `/bin/sh -c 'echo ok'` prints `ok`.
 - `/etc/os-release` identifies the expected distribution and version.
-- `dpkg --print-architecture` is `arm64` (Debian).
-- `dpkg --audit` output is empty (Debian).
-- `apt-get check` exits 0 (Debian).
-- `getent passwd root` succeeds.
+- Debian/Ubuntu: `dpkg --print-architecture` is `arm64`, `dpkg --audit` is empty,
+  and `apt-get check` exits 0.
+- Alpine: `apk --version`, `apk info`, and presence of `apk-tools`, `busybox`, and
+  `ca-certificates.crt`.
+- Arch Linux ARM: `pacman --version`, `pacman -Q`, `pacman -Dk`, and presence of
+  the CA bundle.
+- Fedora: `dnf --version`, `rpm -qa`, `rpm --verifydb`, and presence of the CA
+  bundle.
 - `/etc/passwd`, `/etc/shadow`, `/etc/group`, `/etc/gshadow` are regular and readable.
 - The declared health check exits 0.
 - No `linexa` account exists before the app creates it.
 - No host path is visible in `/etc`, `/usr`, or `/var`.
 - `find / -xdev -name '.l2s.*'` finds nothing.
 - The image can run without init, mounts, or kernel modules.
+- `/tmp` is writable and `/root` is writable by the emulated guest root.
 
 Record stdout, stderr, exit codes, and the artifact SHA-256 in
 `evidence/proot-smoke.log`.
+
+### 3.1 Optional functional package-manager check
+
+For extra host validation, `tests/functional_pm.py` bootstraps network access under
+PRoot and installs/removes a small package for each distribution:
+
+| Case | Operation |
+|---|---|
+| `alpine` | `apk update`, add/remove `tzdata` |
+| `archlinux` | `pacman -Sy`, install/remove `less` |
+| `debian12`, `debian13`, `ubuntu` | `apt-get update`, install/remove `hello` |
+| `fedora` | `dnf install/remove less` |
+
+```sh
+python3 tests/functional_pm.py                 # all cases under build/*/staging
+python3 tests/functional_pm.py debian12 fedora # selected cases
+```
+
+It mutates only the disposable extracted staging tree, writes
+`build/functional-pm-<case>.log`, and must end with `PM_FUNCTIONAL_OK`. This is host
+PRoot evidence, not device acceptance, and it is not part of the published archive.
 
 ## 4. Archive extraction test
 
@@ -190,6 +219,7 @@ dist/<artifact-id>/
 ├── <artifact>.tar.xz
 ├── <artifact>.tar.xz.sha256
 ├── build-report.json
+├── manifest.json
 ├── packages.json
 ├── sbom.spdx.json
 ├── licenses.tar.xz
@@ -199,7 +229,11 @@ dist/<artifact-id>/
     ├── archive-report.json
     ├── archive-verify.json
     ├── normalize-report.json
-    ├── dpkg-audit.log
+    ├── apt-check.log / dpkg-audit.log (Debian/Ubuntu)
+    ├── apk-install.log (Alpine)
+    ├── pacman-keyring.log / pacman-minimize.log / pacman-upgrade.log (Arch)
+    ├── dnf-install.log (Fedora)
+    ├── pkgdb-check.log
     ├── elf-check.log
     ├── proot-smoke.log
     ├── reproducibility-cleanup.json
@@ -219,9 +253,9 @@ The repository’s validation workflow MUST run on every pull request:
 - archive verifier tests against fixtures,
 - metadata tests.
 
-The build workflow is manual or tag-driven for release candidates and MUST NOT publish
-without an approval gate. A CI build that only produces bytes is `build-validated` at
-best; it is not `linexa-compatible` or `device-verified`.
+The build workflow is manual for release candidates, runs on an aarch64 runner, and
+MUST NOT publish without an approval gate. A CI build that only produces bytes is
+`build-validated` at best; it is not `linexa-compatible` or `device-verified`.
 
 ## 8. Reporting failures
 

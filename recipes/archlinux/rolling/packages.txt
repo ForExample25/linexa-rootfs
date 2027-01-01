@@ -1,0 +1,4 @@
+# Packages removed from the official Arch Linux ARM base rootfs are computed
+# from the dependency closure of builder.keep_packages in recipe.yaml.
+# This file intentionally lists no added packages (the minimal set is kept
+# from the official ALARM base) and must match builder.include: [].

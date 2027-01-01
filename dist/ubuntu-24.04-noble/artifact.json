@@ -1,0 +1,65 @@
+{
+  "architecture": "arm64",
+  "artifact": {
+    "archive_root": "./",
+    "file_name": "ubuntu-24.04-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "3b337a3872f3dc55298d011d5ac8236a7396e39553270adc2cedd2ec3110fdb4",
+    "size_bytes": 18307152,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 105400320,
+    "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.tar.xz"
+  },
+  "artifact_id": "ubuntu-24.04-arm64-20270101-ubuntu-1",
+  "channel": "experimental",
+  "compatibility": "linexa-compatible",
+  "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg/apt database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+  "deprecated": false,
+  "description": "Ubuntu 24.04 LTS (noble) ARM64 base system for Linexa Linux Workspace.",
+  "distro": {
+    "family": "ubuntu",
+    "id": "ubuntu",
+    "name": "Ubuntu"
+  },
+  "draft": false,
+  "entry_id": "ubuntu-24.04-noble",
+  "linexa": {
+    "checksum_required": true,
+    "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.archive-verify.json",
+    "metadata_path": ".linexa.yaml",
+    "min_app_version": "0.2.0"
+  },
+  "notes": "First Ubuntu catalog entry. Built from the official Ubuntu Base 24.04.5 rootfs with ca-certificates installed and packages upgraded via APT over HTTPS. Single build for this release; byte reproducibility is not claimed.",
+  "product": "Linexa Linux Workspace",
+  "provenance": {
+    "build_id": "20270101-ubuntu-1",
+    "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.build-report.json",
+    "builder": "linexa-rootfs",
+    "built_at": "2027-01-01T06:19:18Z",
+    "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.licenses.tar.xz",
+    "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.manifest.json",
+    "package_count": 93,
+    "package_inventory_sha256": "cc95e30be107aee6f6a9677c47a4eb81f8788ed5d1aa5e9eac37f5f007484bdf",
+    "recipe": "recipes/ubuntu/noble/recipe.yaml",
+    "recipe_sha256": "7ef66105a7d2cd0b4b37c61cbe128da49c2e735be059b4ba8894d3d194641876",
+    "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/ubuntu-24.04-arm64.sbom.spdx.json",
+    "source_date_epoch": 1767225600
+  },
+  "published_at": "2027-01-01T06:45:34Z",
+  "publisher": "Linexa",
+  "release": {
+    "codename": "noble",
+    "rolling": false,
+    "version": "24.04"
+  },
+  "rootfs_standard": "LRS 1.0",
+  "source": {
+    "kind": "vendor-tarball",
+    "notes": "Built by Linexa from the official Ubuntu Base rootfs and Ubuntu archive packages with APT; Linexa is the packager, not the upstream publisher of Ubuntu.",
+    "urls": [
+      "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04.5/release/ubuntu-base-24.04.5-base-arm64.tar.gz"
+    ]
+  },
+  "supersedes": [],
+  "verified_devices": []
+}

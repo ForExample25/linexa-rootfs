@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from lrs import DEFAULT_EPOCH, die, dump_json, human_size, log, sha256_file  # noqa: E402
-from ownership import ownership_for  # noqa: E402
+from ownership import load_ownership  # noqa: E402
 
 FORMAT_TO_PROGRAM = {
     "tar.xz": "xz",
@@ -52,11 +52,12 @@ def collect(root: Path, excludes: list[str]) -> list[str]:
 def write_tar(root: Path, tar_path: Path, epoch: int, excludes: list[str]) -> dict:
     count = 0
     file_bytes = 0
+    ownership = load_ownership(root)
     with tarfile.open(tar_path, mode="w", format=tarfile.GNU_FORMAT) as tf:
         for rel in collect(root, excludes):
             full = root / rel
             st = full.lstat()
-            uid, gid, uname, gname, mode_override = ownership_for(rel)
+            uid, gid, uname, gname, mode_override = ownership.for_path(rel)
             ti = tarfile.TarInfo("./" + rel)
             ti.uid = uid
             ti.gid = gid
@@ -78,8 +79,25 @@ def write_tar(root: Path, tar_path: Path, epoch: int, excludes: list[str]) -> di
                 ti.type = tarfile.REGTYPE
                 ti.mode = (mode_override if mode_override is not None else st.st_mode) & 0o7777
                 ti.size = st.st_size
-                with full.open("rb") as handle:
-                    tf.addfile(ti, handle)
+                # Host builds run unprivileged on Android/Termux, where root-owned
+                # mode-0000 files (e.g. Fedora etc/shadow) cannot be opened by the
+                # owner. Temporarily grant owner-read while streaming, then restore
+                # the exact host mode so later normalization/verification stays
+                # faithful to the image.
+                restore_mode = None
+                host_mode = stat.S_IMODE(st.st_mode)
+                if not (host_mode & stat.S_IRUSR):
+                    restore_mode = host_mode
+                    os.chmod(full, host_mode | stat.S_IRUSR)
+                try:
+                    with full.open("rb") as handle:
+                        tf.addfile(ti, handle)
+                finally:
+                    if restore_mode is not None:
+                        try:
+                            os.chmod(full, restore_mode)
+                        except OSError:
+                            pass
                 file_bytes += st.st_size
             else:
                 die(f"special file not allowed in archive: {rel} ({stat.S_IFMT(st.st_mode):o})")

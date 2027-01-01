@@ -1,65 +1,68 @@
 {
-  "entry_id": "debian-13-trixie",
-  "artifact_id": "debian-13-trixie-arm64-20261211-debian13-repro-10",
-  "distro": {
-    "id": "debian",
-    "family": "debian",
-    "name": "Debian GNU/Linux"
-  },
-  "release": {
-    "version": "13",
-    "codename": "trixie",
-    "rolling": false
-  },
-  "description": "Debian 13 (trixie) ARM64 base system built by Linexa for Linexa Linux Workspace.",
-  "publisher": "Linexa",
-  "product": "Linexa Linux Workspace",
-  "rootfs_standard": "LRS 1.0",
   "architecture": "arm64",
+  "artifact": {
+    "archive_root": "./",
+    "file_name": "debian-13-trixie-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "717f49befd02b4337376dc48ae273cf16ca9c0f9d9fb92276efb315aa5ea8f3d",
+    "size_bytes": 28693972,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 144824320,
+    "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.tar.xz"
+  },
+  "artifact_id": "debian-13-trixie-arm64-20270101-debian13-1",
   "channel": "experimental",
   "compatibility": "linexa-compatible",
-  "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
-  "draft": false,
+  "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, dpkg/apt database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
   "deprecated": false,
-  "published_at": "2026-12-15T00:00:00Z",
-  "artifact": {
-    "file_name": "debian-13-trixie-arm64.tar.xz",
-    "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.tar.xz",
-    "format": "tar.xz",
-    "size_bytes": 36655644,
-    "sha256": "6d7e93f24d45fde0e74d0b7e0bc850a4de7079b1e8feef918d5c16e46a11e52a",
-    "uncompressed_size_bytes": 175523840,
-    "strip_components": 0,
-    "archive_root": "./"
+  "description": "Debian 13 (trixie) ARM64 minimal base system for Linexa Linux Workspace.",
+  "distro": {
+    "family": "debian",
+    "id": "debian",
+    "name": "Debian GNU/Linux"
   },
+  "draft": false,
+  "entry_id": "debian-13-trixie",
   "linexa": {
-    "min_app_version": "0.2.0",
-    "metadata_path": ".linexa.yaml",
     "checksum_required": true,
-    "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.archive-verify.json"
+    "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.archive-verify.json",
+    "metadata_path": ".linexa.yaml",
+    "min_app_version": "0.2.0"
   },
+  "notes": "Refreshed Debian 13 build with trimmed package set (kmod and locales removed), dpkg document/manpage/locale exclusions, and deterministic metadata. Replaces the lrs-2026.12.15 Debian 13 artifact; single build for this release, byte reproducibility not re-claimed.",
+  "product": "Linexa Linux Workspace",
   "provenance": {
+    "build_id": "20270101-debian13-1",
+    "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.build-report.json",
+    "builder": "linexa-rootfs",
+    "built_at": "2027-01-01T06:18:54Z",
+    "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.licenses.tar.xz",
+    "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.manifest.json",
+    "package_count": 84,
+    "package_inventory_sha256": "ca96047dab63c6a5d8b27d59801959f6f2bbe936bc75b57a6983a306268938f0",
     "recipe": "recipes/debian/trixie/recipe.yaml",
-    "recipe_sha256": "84f495b2540de8670f16a095351fb4bc6051352ad66f3c293d3861ae4015ef59",
-    "build_id": "20261211-debian13-repro-10",
-    "built_at": "2026-12-11T01:53:40Z",
-    "source_date_epoch": 1767225600,
-    "builder": "linexa-rootfs-local",
-    "package_count": 88,
-    "package_inventory_sha256": "4b20e6e30d3d10a7a70b4580240a5af7f4adfffd7c72cbf93754d79c0b5b25ce",
-    "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.sbom.spdx.json",
-    "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.licenses.tar.xz",
-    "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2026.12.15/debian-13-trixie-arm64.build-report.json"
+    "recipe_sha256": "21b3f85eabe6ff665a2181a505d05735d360691d5a45f539b1eca22782577128",
+    "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/debian-13-trixie-arm64.sbom.spdx.json",
+    "source_date_epoch": 1767225600
   },
+  "published_at": "2027-01-01T06:46:01Z",
+  "publisher": "Linexa",
+  "release": {
+    "codename": "trixie",
+    "rolling": false,
+    "version": "13"
+  },
+  "rootfs_standard": "LRS 1.0",
   "source": {
     "kind": "built-from-source",
-    "notes": "Built by Linexa from official Debian archive sources with debootstrap; Linexa is the packager, not the upstream publisher of Debian.",
+    "notes": "Built by Linexa from official Debian archive sources with debootstrap; Linexa is the packager, not the upstream publisher of Debian GNU/Linux.",
     "urls": [
       "https://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2025.1_all.deb",
       "https://deb.debian.org/debian/pool/main/d/debootstrap/debootstrap_1.0.145.tar.gz"
     ]
   },
-  "verified_devices": [],
-  "supersedes": [],
-  "notes": "Initial public Linexa RootFS release. Reproducible build: two independent builds of the same recipe and mirror state produced byte-identical archives."
+  "supersedes": [
+    "debian-13-trixie-arm64-20261211-debian13-repro-10"
+  ],
+  "verified_devices": []
 }

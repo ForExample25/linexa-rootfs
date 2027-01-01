@@ -83,7 +83,7 @@ else
     ( cd "$(dirname "$ARTIFACT")" && sha256sum "$(basename "$ARTIFACT")" ) > "$OUT/$(basename "$ARTIFACT").sha256"
 fi
 
-for name in build-report.json packages.json sbom.spdx.json licenses.tar.xz inventory-summary.json; do
+for name in build-report.json manifest.json packages.json sbom.spdx.json licenses.tar.xz inventory-summary.json; do
     if [ -f "$BUILD_DIR/$name" ]; then
         cp "$BUILD_DIR/$name" "$OUT/"
     elif [ -f "$BUILD_DIR/evidence/$name" ]; then
@@ -91,11 +91,11 @@ for name in build-report.json packages.json sbom.spdx.json licenses.tar.xz inven
     fi
 done
 
-for name in build-report.json packages.json sbom.spdx.json licenses.tar.xz; do
+for name in build-report.json manifest.json packages.json sbom.spdx.json licenses.tar.xz; do
     [ -f "$OUT/$name" ] || { echo "missing required evidence: $name" >&2; exit 1; }
 done
 
-for name in archive-verify.json elf-check.log proot-smoke.log dpkg-audit.log normalize-report.json archive-report.json reproducibility-cleanup.json; do
+for name in archive-verify.json elf-check.log proot-smoke.log pkgdb-check.log dpkg-audit.log normalize-report.json archive-report.json reproducibility-cleanup.json manifest.json; do
     if [ -f "$BUILD_DIR/evidence/$name" ]; then
         cp "$BUILD_DIR/evidence/$name" "$OUT/evidence/"
     fi

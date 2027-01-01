@@ -1,0 +1,90 @@
+{
+  "artifact": {
+    "archive_root": "./",
+    "extracted_size_bytes": 102712068,
+    "file_name": "ubuntu-24.04-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "3b337a3872f3dc55298d011d5ac8236a7396e39553270adc2cedd2ec3110fdb4",
+    "size_bytes": 18307152,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 105400320
+  },
+  "artifact_id": "ubuntu-24.04-arm64-20270101-ubuntu-1",
+  "build": {
+    "build_id": "20270101-ubuntu-1",
+    "builder": "linexa-rootfs",
+    "builder_type": "ubuntu-base",
+    "builder_version": "24.04.5",
+    "built_at": "2027-01-01T06:19:18Z",
+    "git_commit": "abcb36d92b2f9de68187cbaea6086a198a85f5d0",
+    "host_arch": "aarch64",
+    "host_os": "Linux",
+    "normalization": {
+      "hardlinks_broken": 0,
+      "host_trees_removed": 0,
+      "l2s_removed": 2,
+      "notes": "",
+      "special_files_removed": 0,
+      "symlinks_rewritten": 136
+    },
+    "recipe": "recipes/ubuntu/noble/recipe.yaml",
+    "recipe_sha256": "7ef66105a7d2cd0b4b37c61cbe128da49c2e735be059b4ba8894d3d194641876",
+    "reproducibility_note": "Not claimed for this build (rolling/mirror state or single build only).",
+    "reproducible": false,
+    "source_date_epoch": 1767225600
+  },
+  "contents": {
+    "directories": 666,
+    "elf_aarch64": 723,
+    "elf_files": 723,
+    "entries": 3794,
+    "init_system": "none",
+    "metadata_path": ".linexa.yaml",
+    "metadata_schema_version": 2,
+    "package_inventory_sha256": "cc95e30be107aee6f6a9677c47a4eb81f8788ed5d1aa5e9eac37f5f007484bdf",
+    "package_manager": "dpkg",
+    "packages": 93,
+    "regular_files": 2702,
+    "root_password": "locked",
+    "symlinks": 426
+  },
+  "entry_id": "ubuntu-24.04-noble",
+  "evidence_assets": {
+    "ubuntu-24.04-arm64.archive-verify.json": "fee6877b88ecf33b738cabebaf4ff45b43dd96e4c29632bba8f47fb861d1df15",
+    "ubuntu-24.04-arm64.build-report.json": "f992d33691dec24398a42b7048396e33f613870a3a26efe5ef2a9d531e684dd0",
+    "ubuntu-24.04-arm64.licenses.tar.xz": "c972dca813b4c58068a8ceb112abcf7b406def4a31300446a7cace8cf9b26e3c",
+    "ubuntu-24.04-arm64.manifest.json": "0264f87cbbd24c0913ed3228361238143f750bef160647818b66cfbd6d27f5a0",
+    "ubuntu-24.04-arm64.packages.json": "cc95e30be107aee6f6a9677c47a4eb81f8788ed5d1aa5e9eac37f5f007484bdf",
+    "ubuntu-24.04-arm64.sbom.spdx.json": "15886c057a83e04451299076c401f07f46bd8686938b52e30c3cf0cc5e7665ed",
+    "ubuntu-24.04-arm64.tar.xz": "3b337a3872f3dc55298d011d5ac8236a7396e39553270adc2cedd2ec3110fdb4"
+  },
+  "license": {
+    "build_scripts": "Apache-2.0 (this repository)",
+    "included_packages": "Ubuntu package licenses are recorded in the SBOM and license bundle (packages.json, sbom.spdx.json, licenses.tar.xz).",
+    "inventory": "ubuntu-24.04-arm64.licenses.tar.xz",
+    "note": "The archive redistributes upstream distribution packages under their own licenses; see the license bundle and SBOM.",
+    "status": "reviewed"
+  },
+  "product": "Linexa Linux Workspace",
+  "publisher": "Linexa",
+  "record_version": "lrs-provenance/1",
+  "rootfs_standard": "LRS 1.0",
+  "upstream": {
+    "codename": "noble",
+    "distribution": "Ubuntu",
+    "note": "Ubuntu is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the upstream publisher.",
+    "release": "24.04"
+  },
+  "verification": {
+    "archive": "pass",
+    "device": "not-run",
+    "elf": "pass",
+    "errors": 0,
+    "metadata": "pass",
+    "pkgdb": "pass",
+    "proot": "pass",
+    "verified_at": "2027-01-01T06:19:18Z",
+    "verifier": "scripts/verify_archive.py",
+    "warnings": 0
+  }
+}

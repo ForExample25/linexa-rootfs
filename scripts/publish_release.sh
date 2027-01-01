@@ -16,13 +16,14 @@
 #   debian-13-trixie-arm64.tar.xz
 #   debian-13-trixie-arm64.archive-verify.json
 #   debian-13-trixie-arm64.build-report.json
+#   debian-13-trixie-arm64.manifest.json
 #   debian-13-trixie-arm64.packages.json
 #   debian-13-trixie-arm64.sbom.spdx.json
 #   debian-13-trixie-arm64.licenses.tar.xz
 #   SHA256SUMS
 #
 # Usage:
-#   scripts/publish_release.sh --tag lrs-2026.12.15 --repo OWNER/linexa-rootfs [--dry-run]
+#   scripts/publish_release.sh --tag lrs-2027.01.01 --repo OWNER/linexa-rootfs [--dry-run]
 #   scripts/publish_release.sh --tag ... --repo ... --publish   # publish, not draft
 set -eu
 
@@ -75,6 +76,7 @@ catalog = json.loads((root / "catalog" / "catalog.json").read_text(encoding="utf
 EVIDENCE = {
     "archive-verify.json": ("evidence/archive-verify.json",),
     "build-report.json": ("build-report.json",),
+    "manifest.json": ("manifest.json", "evidence/manifest.json"),
     "packages.json": ("packages.json", "evidence/packages.json"),
     "sbom.spdx.json": ("sbom.spdx.json", "evidence/sbom.spdx.json"),
     "licenses.tar.xz": ("licenses.tar.xz", "evidence/licenses.tar.xz"),

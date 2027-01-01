@@ -1,0 +1,66 @@
+{
+  "architecture": "arm64",
+  "artifact": {
+    "archive_root": "./",
+    "file_name": "archlinux-rolling-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "5adfdc4878b1321bf2a4b12e1cf727054ce0c6363645ce77d1fc481d56cec7bf",
+    "size_bytes": 70660276,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 443289600,
+    "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.tar.xz"
+  },
+  "artifact_id": "archlinux-rolling-arm64-20270101-arch-1",
+  "channel": "experimental",
+  "compatibility": "linexa-compatible",
+  "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, pacman database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+  "deprecated": false,
+  "description": "Arch Linux ARM (rolling) ARM64 minimal base system for Linexa Linux Workspace.",
+  "distro": {
+    "family": "archlinux",
+    "id": "archlinux",
+    "name": "Arch Linux ARM"
+  },
+  "draft": false,
+  "entry_id": "archlinux-rolling",
+  "linexa": {
+    "checksum_required": true,
+    "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.archive-verify.json",
+    "metadata_path": ".linexa.yaml",
+    "min_app_version": "0.2.0"
+  },
+  "notes": "First Arch Linux ARM catalog entry. Official ALARM rootfs minimized to the pinned pacman dependency closure and upgraded via pacman; rolling release, so mirror state changes over time. Single build for this release; byte reproducibility is not claimed.",
+  "product": "Linexa Linux Workspace",
+  "provenance": {
+    "build_id": "20270101-arch-1",
+    "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.build-report.json",
+    "builder": "linexa-rootfs",
+    "built_at": "2027-01-01T06:15:58Z",
+    "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.licenses.tar.xz",
+    "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.manifest.json",
+    "package_count": 114,
+    "package_inventory_sha256": "0a28d3c381287f049c6a2d84602ac34e716f2f0d3b837fc06e32b18a6f38da45",
+    "recipe": "recipes/archlinux/rolling/recipe.yaml",
+    "recipe_sha256": "09207ff1049a2e37a45b71351d8d5985b2a7e228c7ec0910b670c3972d59349c",
+    "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/archlinux-rolling-arm64.sbom.spdx.json",
+    "source_date_epoch": 1767225600
+  },
+  "published_at": "2027-01-01T06:45:34Z",
+  "publisher": "Linexa",
+  "release": {
+    "codename": "",
+    "rolling": true,
+    "version": "rolling"
+  },
+  "rootfs_standard": "LRS 1.0",
+  "source": {
+    "kind": "vendor-tarball",
+    "notes": "Built by Linexa from the official Arch Linux ARM rootfs and repositories with pacman; Linexa is the packager, not the upstream publisher of Arch Linux ARM.",
+    "urls": [
+      "https://fl.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz.md5",
+      "https://fl.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
+    ]
+  },
+  "supersedes": [],
+  "verified_devices": []
+}

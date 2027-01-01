@@ -1,9 +1,9 @@
 # App integration: consuming the LRS catalog
 
-Status: the catalog is **live** (published 2026-12-15, two entries). The app-side
-consumer described here is implemented in the Linexa working tree on 2026-12-15 and
-covered by JVM unit tests, but has not been built into a release and has not been run
-on an Android device. Both published artifacts remain `linexa-compatible`; no
+Status: the catalog is **live** (refreshed 2027-01-01 with six entries across five
+distribution families). The app-side consumer described here is implemented in the
+Linexa app and covered by JVM unit tests, but the six published artifacts have not
+been installed on an Android device. All six remain `linexa-compatible`; no
 `device-verified` claim exists.
 
 This document describes how the Android app consumes `catalog.json` without adding a
@@ -85,12 +85,21 @@ completed Linexa installation.
 
 `entry_id` is the selectable row. `distro.id` remains the canonical family (`debian`),
 so a third Debian release would be a third entry, not a replacement and not a second
-family. Two releases of one distribution are therefore independently selectable:
+family. Releases of one distribution are therefore independently selectable. The live
+`lrs-2027.01.01` catalog publishes:
 
 ```
-debian-12-bookworm   distro.id: debian   release 12
-debian-13-trixie     distro.id: debian   release 13
+debian-12-bookworm   distro.id: debian     release 12 (bookworm)
+debian-13-trixie     distro.id: debian     release 13 (trixie)
+ubuntu-24.04-noble   distro.id: ubuntu     release 24.04 (noble)
+alpine-3.25.1        distro.id: alpine     release 3.25.1
+archlinux-rolling    distro.id: archlinux  release rolling
+fedora-45            distro.id: fedora     release 45
 ```
+
+Each family selects its preferred row first (stable channel, then highest version,
+then newest artifact id), so a legacy deep link that names only `debian` still resolves
+to one sensible entry while the picker shows both Debian rows.
 
 Rules enforced by the parser:
 
@@ -181,7 +190,7 @@ Catalog installs record what was installed in ordinary `WorkspaceMetadata.attrib
 | `lrs.entryId` | `entry_id` |
 | `lrs.familyId` | `distro.id` |
 | `lrs.artifactId` / `lrs.buildId` | artifact and build identity |
-| `lrs.release` / `lrs.codename` | Debian release |
+| `lrs.release` / `lrs.codename` | distribution release (codename is empty when upstream has none, e.g. Alpine, Arch, Fedora) |
 | `lrs.rootfsStandard` / `lrs.compatibility` | claimed standard and level |
 | `lrs.publisher` / `lrs.product` | attribution |
 | `lrs.sourceRepo` | `github.com/owner/repo` derived from the release URL |
@@ -222,14 +231,18 @@ is no catalog record to cite.
 
 ## 8. Remaining gates
 
-The catalog URL is live and both entries parse. What is **not** done:
+The catalog URL is live and all six entries parse. What is **not** done:
 
-1. The app changes are not committed or built into a release.
-2. Neither artifact has been installed through the app on a physical device, so both
-   stay `linexa-compatible`, not `device-verified`. Raising the level requires appending
-   the run record under [`DEVICE_ACCEPTANCE.md`](DEVICE_ACCEPTANCE.md), updating
-   `provenance.json` and the artifact record, and regenerating the catalog — no rebuild.
+1. The app-side catalog consumer is covered by JVM tests, including the published
+   catalog snapshot, but has not been built into a signed release APK for device runs.
+2. None of the six artifacts has been installed through the app on a physical device,
+   so all six stay `linexa-compatible`, not `device-verified`. Raising the level
+   requires appending the run record under [`DEVICE_ACCEPTANCE.md`](DEVICE_ACCEPTANCE.md),
+   updating `provenance.json` and the artifact record, and regenerating the catalog — no
+   rebuild.
 3. A device acceptance run should cover: a fresh install with airplane mode (bundled
-   fallback), a normal catalog refresh showing both Debian entries, both downloads
-   matching the published size and digest, a truncated-file test (size rejection), and
-   an install of each entry producing the `lrs.*` attributes above.
+   fallback), a normal catalog refresh showing all six entries (both Debian rows
+   independently selectable), each download matching the published size and digest, a
+   truncated-file test (size rejection), and an install of each entry producing the
+   `lrs.*` attributes above. Because Alpine ships BusyBox/ash and no bash by design,
+   its `.linexa.yaml` declares `/bin/sh`; the other five entries declare `/bin/bash`.

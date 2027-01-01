@@ -39,10 +39,19 @@ For LRS 1.x:
   approved by the recipe.
 - Alpine artifacts use the official Alpine repositories and the community/main
   components declared by the recipe.
-- Arch/Fedora artifacts require an explicit license review before publication.
+- Arch Linux ARM and Fedora artifacts build from the official Arch Linux ARM rootfs /
+  Fedora Minimal Container image and the distributions' official repositories, with the
+  package set limited by the recipe. Before publication their per-package license
+  metadata (pacman `%LICENSE%` / RPM `LICENSE`) is captured in `packages.json` and
+  `sbom.spdx.json`, and `licenses.tar.xz` carries the available license files; a review
+  in `lrs-2027.01.01` found zero `NOASSERTION` license declarations for the 114 Arch
+  and 112 Fedora packages. Any future package with unclear or missing license metadata
+  must be resolved before publication.
 - Repackaging a vendor’s prebuilt rootfs while claiming to have built it is forbidden.
   If a recipe starts from a vendor tarball, the provenance MUST say so and the license
-  review MUST cover the vendor’s terms.
+  review MUST cover the vendor’s terms. The `lrs-2027.01.01` records declare the actual
+  builder paths (`vendor-tarball` where a pinned upstream rootfs/OCI image was the
+  starting point) and note that Linexa is the packager, not the upstream publisher.
 
 ## 4. Redistribution blockers
 

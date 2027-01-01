@@ -15,9 +15,9 @@
 | Specification | semver | `1.0.0` |
 | Catalog schema | `lrs-catalog/<major>` | `lrs-catalog/1` |
 | Recipe schema | `lrs-recipe/<major>` | `lrs-recipe/1` |
-| Artifact ID | `<distro>-<release>-<arch>-<build>` | `debian-12-bookworm-arm64-20261210T120000Z-1` |
+| Artifact ID | `<distro>-<release>-<arch>-<build>` | `debian-12-bookworm-arm64-20270101-debian12-1` |
 | Git tag (tooling/docs) | `v<semver>` | `v0.1.0` |
-| Git tag (artifact batch) | `artifacts-<date>-<n>` | `artifacts-20261210-1` |
+| Release tag (artifact batch) | `lrs-YYYY.MM.DD` | `lrs-2027.01.01` |
 
 The specification version and artifact versions are independent. A distribution point
 release does not bump the spec.
@@ -42,6 +42,8 @@ release does not bump the spec.
 - [ ] Package database is clean.
 - [ ] ELF files are aarch64.
 - [ ] Archive is deterministic for the recorded inputs.
+- [ ] Reproducibility claim matches the evidence (two clean builds byte-identical,
+      content-identical, or explicitly not claimed for a single live-mirror build).
 - [ ] SHA-256 is computed.
 
 ### 4.2 Evidence
@@ -52,6 +54,8 @@ release does not bump the spec.
 - [ ] `licenses.tar.xz` or index is present.
 - [ ] Archive verifier passes.
 - [ ] PRoot smoke test passes (for `linexa-compatible`).
+- [ ] Package-manager check passes (`dpkg/apt`, `apk`, `pacman`, or `rpm/dnf5`);
+      optional host functional install/remove check passes.
 - [ ] Device acceptance is recorded (for `device-verified`).
 
 ### 4.3 Catalog
@@ -65,6 +69,9 @@ release does not bump the spec.
 - [ ] Provenance URLs resolve.
 - [ ] Deprecation/replacement is set for superseded artifacts.
 - [ ] No checksum waiver.
+- [ ] All entries being published in one batch point at the same immutable release
+      tag, and every evidence URL (`manifest_url`, `sbom_url`, `licenses_url`,
+      `build_report_url`, `compatibility_report_url`) exists as a release asset.
 
 ## 5. Release staging
 
@@ -85,6 +92,11 @@ The script MUST:
 - refuse to upload anything.
 
 ## 6. Publishing (requires approval)
+
+`scripts/publish_release.sh` stages every catalog entry into `build/release/<tag>/`,
+copies flat name-prefixed evidence assets, recomputes a release-level `SHA256SUMS`,
+and verifies every archive size and SHA-256 against the catalog before upload. It
+requires `docs/releases/<tag>.md` and refuses to replace an existing release.
 
 1. Maintainer approves owner, repository visibility, release tag, artifact IDs, and
    release notes.

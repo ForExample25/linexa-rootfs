@@ -1,0 +1,65 @@
+{
+  "architecture": "arm64",
+  "artifact": {
+    "archive_root": "./",
+    "file_name": "alpine-3.25.1-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "18e3974fabcf9b7e0aeb00e971af7e48863fb136fc6e63df878c3abd0af211b6",
+    "size_bytes": 3235440,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 9502720,
+    "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.tar.xz"
+  },
+  "artifact_id": "alpine-3.25.1-arm64-20270101-alpine-1",
+  "channel": "experimental",
+  "compatibility": "linexa-compatible",
+  "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, apk database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+  "deprecated": false,
+  "description": "Alpine Linux 3.25.1 ARM64 minimal base system for Linexa Linux Workspace.",
+  "distro": {
+    "family": "alpine",
+    "id": "alpine",
+    "name": "Alpine Linux"
+  },
+  "draft": false,
+  "entry_id": "alpine-3.25.1",
+  "linexa": {
+    "checksum_required": true,
+    "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.archive-verify.json",
+    "metadata_path": ".linexa.yaml",
+    "min_app_version": "0.2.0"
+  },
+  "notes": "First Alpine Linux catalog entry. Built from the official 3.25.1 minirootfs plus ca-certificates via apk. Single build for this release; byte reproducibility is not claimed.",
+  "product": "Linexa Linux Workspace",
+  "provenance": {
+    "build_id": "20270101-alpine-1",
+    "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.build-report.json",
+    "builder": "linexa-rootfs",
+    "built_at": "2027-01-01T03:39:56Z",
+    "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.licenses.tar.xz",
+    "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.manifest.json",
+    "package_count": 17,
+    "package_inventory_sha256": "ccfba296b083e6c3687c2fbbf55023fc5d6fdfef3ce05480771413aed3cb875a",
+    "recipe": "recipes/alpine/3.25/recipe.yaml",
+    "recipe_sha256": "fe77a19a17c34a3b664f81e9f6bc6e02b4bd922933f71b076a32bc2e643959a4",
+    "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/alpine-3.25.1-arm64.sbom.spdx.json",
+    "source_date_epoch": 1767225600
+  },
+  "published_at": "2027-01-01T06:45:33Z",
+  "publisher": "Linexa",
+  "release": {
+    "codename": "",
+    "rolling": false,
+    "version": "3.25.1"
+  },
+  "rootfs_standard": "LRS 1.0",
+  "source": {
+    "kind": "vendor-tarball",
+    "notes": "Built by Linexa from the official Alpine minirootfs and Alpine repositories with apk; Linexa is the packager, not the upstream publisher of Alpine.",
+    "urls": [
+      "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz"
+    ]
+  },
+  "supersedes": [],
+  "verified_devices": []
+}

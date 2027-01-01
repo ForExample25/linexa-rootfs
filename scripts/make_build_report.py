@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from lrs import die, dump_json, load_json, sha256_file, tool_version  # noqa: E402
+from lrs import ROOT, die, dump_json, load_json, sha256_file, tool_version  # noqa: E402
 
 
 def read_json(path: Path, default=None):
@@ -19,6 +19,30 @@ def read_json(path: Path, default=None):
         return load_json(path)
     except Exception:
         return default
+
+
+def git_info() -> tuple[str, bool]:
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return (
+            commit.stdout.strip() if commit.returncode == 0 else "",
+            bool(dirty.stdout.strip()) if dirty.returncode == 0 else True,
+        )
+    except Exception:
+        return "", True
 
 
 def main() -> None:
@@ -32,11 +56,16 @@ def main() -> None:
     parser.add_argument("--recipe-sha256", required=True)
     parser.add_argument("--epoch", type=int, required=True)
     parser.add_argument("--distro-id", required=True)
+    parser.add_argument("--distro-name", default="")
     parser.add_argument("--distro-version", required=True)
     parser.add_argument("--codename", default="")
+    parser.add_argument("--rolling", action="store_true")
     parser.add_argument("--compatibility", default="build-validated")
     parser.add_argument("--source", action="append", default=[])
     parser.add_argument("--note", action="append", default=[])
+    parser.add_argument("--builder-type", default="debootstrap")
+    parser.add_argument("--builder-version", default="")
+    parser.add_argument("--tool", action="append", default=[])
     args = parser.parse_args()
 
     work = args.work
@@ -51,8 +80,16 @@ def main() -> None:
     proot_ok = proot_log.is_file() and "PROOT_SMOKE_OK" in proot_log.read_text(
         encoding="utf-8", errors="replace"
     )
-    dpkg_audit = evidence / "dpkg-audit.log"
-    pkgdb_ok = dpkg_audit.is_file() and dpkg_audit.stat().st_size == 0
+    pkgdb_ok = False
+    pkgdb_log = evidence / "pkgdb-check.log"
+    if pkgdb_log.is_file() and "PKGDB_CHECK_OK" in pkgdb_log.read_text(
+        encoding="utf-8", errors="replace"
+    ):
+        pkgdb_ok = True
+    else:
+        dpkg_audit = evidence / "dpkg-audit.log"
+        if dpkg_audit.is_file() and dpkg_audit.stat().st_size == 0:
+            pkgdb_ok = True
     elf_log = evidence / "elf-check.log"
     elf_ok = elf_log.is_file() and "ELF_CHECK_OK" in elf_log.read_text(
         encoding="utf-8", errors="replace"
@@ -64,17 +101,33 @@ def main() -> None:
 
     sources = []
     for item in args.source:
-        if "=" not in item:
-            continue
-        url, file_name = item.split("=", 1)
+        if "=" in item:
+            url, file_name = item.split("=", 1)
+        else:
+            url, file_name = item, ""
         source = {"url": url}
-        p = Path(file_name)
-        if p.is_file():
+        p = Path(file_name) if file_name else None
+        if p is not None and p.is_file():
+            source["file"] = p.name
             source["sha256"] = sha256_file(p)
             source["bytes"] = p.stat().st_size
         sources.append(source)
 
-    report = {
+    tools = {
+        "debootstrap": tool_version("debootstrap"),
+        "proot": tool_version("proot"),
+        "tar": tool_version("tar"),
+        "xz": tool_version("xz"),
+        "zstd": tool_version("zstd"),
+        "python": sys.version.split()[0],
+    }
+    for item in args.tool:
+        if "=" in item:
+            key, value = item.split("=", 1)
+            tools[key] = value
+
+    commit, dirty = git_info()
+    build_report = {
         "schema_version": "lrs-build-report/1",
         "artifact_id": args.artifact_id,
         "recipe": args.recipe,
@@ -82,23 +135,22 @@ def main() -> None:
         "build_id": args.build_id,
         "built_at": args.built_at,
         "source_date_epoch": args.epoch,
+        "git_commit": commit,
+        "git_dirty": dirty,
         "builder": {
-            "name": os.environ.get("LRS_BUILDER", "linexa-rootfs-local"),
+            "name": os.environ.get("LRS_BUILDER", "linexa-rootfs"),
+            "type": args.builder_type,
+            "version": args.builder_version,
             "host_arch": os.uname().machine,
             "host_os": os.uname().sysname,
         },
-        "tools": {
-            "debootstrap": tool_version("debootstrap"),
-            "proot": tool_version("proot"),
-            "tar": tool_version("tar"),
-            "xz": tool_version("xz"),
-            "zstd": tool_version("zstd"),
-            "python": sys.version.split()[0],
-        },
+        "tools": tools,
         "distro": {
             "id": args.distro_id,
+            "name": args.distro_name or args.distro_id,
             "version": args.distro_version,
             "codename": args.codename,
+            "rolling": bool(args.rolling),
         },
         "architecture": "arm64",
         "sources": sources,
@@ -113,6 +165,7 @@ def main() -> None:
             "sha256": archive.get("sha256") or sha256_file(args.artifact),
             "size_bytes": archive.get("size_bytes") or args.artifact.stat().st_size,
             "uncompressed_size_bytes": archive.get("uncompressed_tar_bytes", 0),
+            "extracted_size_bytes": archive.get("file_bytes", verify.get("uncompressed_size_bytes", 0)),
             "format": archive.get("format", ""),
         },
         "normalization": {
@@ -134,7 +187,7 @@ def main() -> None:
                 "archive_errors": verify.get("errors", []),
                 "archive_warnings": verify.get("warnings", []),
                 "proot_log": "evidence/proot-smoke.log",
-                "dpkg_audit": "evidence/dpkg-audit.log",
+                "pkgdb_check": "evidence/pkgdb-check.log",
                 "elf_check": "evidence/elf-check.log",
             },
         },
@@ -144,14 +197,16 @@ def main() -> None:
             "packages": "packages.json",
             "sbom": "sbom.spdx.json",
             "licenses": "licenses.tar.xz",
+            "manifest": "manifest.json",
             "archive_verify": "evidence/archive-verify.json",
             "proot_smoke": "evidence/proot-smoke.log",
+            "pkgdb_check": "evidence/pkgdb-check.log",
             "elf_check": "evidence/elf-check.log",
             "normalize": "evidence/normalize-report.json",
         },
         "notes": "\n".join(args.note),
     }
-    dump_json(work / "build-report.json", report)
+    dump_json(work / "build-report.json", build_report)
     print(f"build report: {work / 'build-report.json'} (compatibility: {compatibility})")
     if compatibility != args.compatibility:
         die("evidence did not reach the requested compatibility level")

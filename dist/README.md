@@ -5,13 +5,17 @@ that has been published, one directory per catalog entry:
 
 ```
 dist/
-├── debian-12-bookworm-arm64/
+├── debian-12-bookworm/
 │   ├── artifact.json      # the catalog entry (source of truth)
 │   ├── provenance.json    # build/content/verification/license provenance
 │   ├── SHA256SUMS         # checksum of the published archive
 │   └── README.md          # what the artifact is and how to verify it
-└── debian-13-trixie-arm64/
-    └── ...
+├── debian-13-trixie/
+├── ubuntu-24.04-noble/
+├── alpine-3.25.1/
+├── archlinux-rolling/
+├── fedora-45/
+└── ...
 ```
 
 The directory name is the **catalog entry id** (`debian-13-trixie`), which is stable

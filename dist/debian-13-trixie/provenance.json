@@ -1,83 +1,90 @@
 {
-  "record_version": "lrs-provenance/1",
-  "entry_id": "debian-13-trixie",
-  "artifact_id": "debian-13-trixie-arm64-20261211-debian13-repro-10",
-  "publisher": "Linexa",
-  "product": "Linexa Linux Workspace",
-  "rootfs_standard": "LRS 1.0",
-  "upstream": {
-    "distribution": "Debian",
-    "release": "13",
-    "codename": "trixie",
-    "note": "Debian is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the Debian publisher."
+  "artifact": {
+    "archive_root": "./",
+    "extracted_size_bytes": 140558316,
+    "file_name": "debian-13-trixie-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "717f49befd02b4337376dc48ae273cf16ca9c0f9d9fb92276efb315aa5ea8f3d",
+    "size_bytes": 28693972,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 144824320
   },
+  "artifact_id": "debian-13-trixie-arm64-20270101-debian13-1",
   "build": {
-    "build_id": "20261211-debian13-repro-10",
-    "built_at": "2026-12-11T01:53:40Z",
-    "builder": "linexa-rootfs-local",
+    "build_id": "20270101-debian13-1",
+    "builder": "linexa-rootfs",
+    "builder_type": "debootstrap",
+    "builder_version": "1.0.145",
+    "built_at": "2027-01-01T06:18:54Z",
+    "git_commit": "abcb36d92b2f9de68187cbaea6086a198a85f5d0",
     "host_arch": "aarch64",
     "host_os": "Linux",
-    "source_date_epoch": 1767225600,
-    "recipe": "recipes/debian/trixie/recipe.yaml",
-    "recipe_sha256": "84f495b2540de8670f16a095351fb4bc6051352ad66f3c293d3861ae4015ef59",
-    "reproducible": true,
-    "reproducibility_note": "Two independent builds with the same recipe and mirror state produced byte-identical archives; see build/repro-debian13-compare.json at build time.",
     "normalization": {
       "hardlinks_broken": 0,
       "host_trees_removed": 0,
       "l2s_removed": 3,
+      "notes": "",
       "special_files_removed": 0,
-      "symlinks_rewritten": 198
-    }
-  },
-  "artifact": {
-    "file_name": "debian-13-trixie-arm64.tar.xz",
-    "format": "tar.xz",
-    "size_bytes": 36655644,
-    "sha256": "6d7e93f24d45fde0e74d0b7e0bc850a4de7079b1e8feef918d5c16e46a11e52a",
-    "uncompressed_size_bytes": 175523840,
-    "archive_root": "./",
-    "strip_components": 0
+      "symlinks_rewritten": 193
+    },
+    "recipe": "recipes/debian/trixie/recipe.yaml",
+    "recipe_sha256": "21b3f85eabe6ff665a2181a505d05735d360691d5a45f539b1eca22782577128",
+    "reproducibility_note": "Not claimed for this build (rolling/mirror state or single build only).",
+    "reproducible": false,
+    "source_date_epoch": 1767225600
   },
   "contents": {
-    "packages": 88,
-    "package_inventory_sha256": "4b20e6e30d3d10a7a70b4580240a5af7f4adfffd7c72cbf93754d79c0b5b25ce",
-    "entries": 7368,
-    "regular_files": 5797,
-    "directories": 796,
-    "symlinks": 775,
-    "elf_files": 678,
-    "elf_aarch64": 678,
+    "directories": 769,
+    "elf_aarch64": 676,
+    "elf_files": 676,
+    "entries": 5842,
+    "init_system": "none",
     "metadata_path": ".linexa.yaml",
     "metadata_schema_version": 2,
-    "init_system": "none",
-    "root_password": "locked"
+    "package_inventory_sha256": "ca96047dab63c6a5d8b27d59801959f6f2bbe936bc75b57a6983a306268938f0",
+    "package_manager": "dpkg",
+    "packages": 84,
+    "regular_files": 4471,
+    "root_password": "locked",
+    "symlinks": 602
+  },
+  "entry_id": "debian-13-trixie",
+  "evidence_assets": {
+    "debian-13-trixie-arm64.archive-verify.json": "188b5693bbe8bb50e11561370185d8daefc72fcfc4b58ae95696b6cd47d4ec30",
+    "debian-13-trixie-arm64.build-report.json": "a82ceed91c7daab42264528760aac1e0cdde182a24e5cbbbd42d6b77ae0cf0a9",
+    "debian-13-trixie-arm64.licenses.tar.xz": "f883ed22a512bec700ccdd6d20b6726cf98fba3d535fbad615363a7495680a54",
+    "debian-13-trixie-arm64.manifest.json": "d43617b3c77321d329de45fdc4451f53427a1c6b132fab7625150950652fd4e8",
+    "debian-13-trixie-arm64.packages.json": "ca96047dab63c6a5d8b27d59801959f6f2bbe936bc75b57a6983a306268938f0",
+    "debian-13-trixie-arm64.sbom.spdx.json": "59dbcd2e65c386e775dcaaf5ad477fc84fa01e2da5cb348a4e4c109f93653f70",
+    "debian-13-trixie-arm64.tar.xz": "717f49befd02b4337376dc48ae273cf16ca9c0f9d9fb92276efb315aa5ea8f3d"
+  },
+  "license": {
+    "build_scripts": "Apache-2.0 (this repository)",
+    "included_packages": "Debian GNU/Linux package licenses are recorded in the SBOM and license bundle (packages.json, sbom.spdx.json, licenses.tar.xz).",
+    "inventory": "debian-13-trixie-arm64.licenses.tar.xz",
+    "note": "The archive redistributes upstream distribution packages under their own licenses; see the license bundle and SBOM.",
+    "status": "reviewed"
+  },
+  "product": "Linexa Linux Workspace",
+  "publisher": "Linexa",
+  "record_version": "lrs-provenance/1",
+  "rootfs_standard": "LRS 1.0",
+  "upstream": {
+    "codename": "trixie",
+    "distribution": "Debian GNU/Linux",
+    "note": "Debian GNU/Linux is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the upstream publisher.",
+    "release": "13"
   },
   "verification": {
     "archive": "pass",
-    "metadata": "pass",
+    "device": "not-run",
     "elf": "pass",
+    "errors": 0,
+    "metadata": "pass",
     "pkgdb": "pass",
     "proot": "pass",
-    "device": "not-run",
-    "errors": 0,
-    "warnings": 0,
-    "verified_at": "2026-12-15T00:00:00Z",
-    "verifier": "scripts/verify_archive.py"
-  },
-  "evidence_assets": {
-    "debian-13-trixie-arm64.tar.xz": "6d7e93f24d45fde0e74d0b7e0bc850a4de7079b1e8feef918d5c16e46a11e52a",
-    "debian-13-trixie-arm64.archive-verify.json": "94f51d4921807e4e364bd3f402f45676be12b8e48572fed987b65905423edd91",
-    "debian-13-trixie-arm64.build-report.json": "c1fef986d7b1f1a6cf5f329f74abccd5d9af939f25f9c3df4dd2ffba5a6b6044",
-    "debian-13-trixie-arm64.packages.json": "4b20e6e30d3d10a7a70b4580240a5af7f4adfffd7c72cbf93754d79c0b5b25ce",
-    "debian-13-trixie-arm64.sbom.spdx.json": "8bba4539872bbd6de30b00397d639b6476f1e9eee143136a64d1cfd1f5d3ad06",
-    "debian-13-trixie-arm64.licenses.tar.xz": "7e0f925aebc00351f72345ce1c4c1b5596150244460961e67625f395fd12b7ee"
-  },
-  "license": {
-    "status": "reviewed",
-    "build_scripts": "Apache-2.0 (this repository)",
-    "included_packages": "Debian package licenses are preserved inside the archive under /usr/share/doc/*/copyright and in the licenses bundle asset.",
-    "inventory": "debian-13-trixie-arm64.licenses.tar.xz",
-    "note": "The archive redistributes unmodified Debian binary packages; Debian's copyright files travel with them."
+    "verified_at": "2027-01-01T06:18:54Z",
+    "verifier": "scripts/verify_archive.py",
+    "warnings": 0
   }
 }

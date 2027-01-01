@@ -1,0 +1,90 @@
+{
+  "artifact": {
+    "archive_root": "./",
+    "extracted_size_bytes": 434871712,
+    "file_name": "archlinux-rolling-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "5adfdc4878b1321bf2a4b12e1cf727054ce0c6363645ce77d1fc481d56cec7bf",
+    "size_bytes": 70660276,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 443289600
+  },
+  "artifact_id": "archlinux-rolling-arm64-20270101-arch-1",
+  "build": {
+    "build_id": "20270101-arch-1",
+    "builder": "linexa-rootfs",
+    "builder_type": "archlinux",
+    "builder_version": "rolling",
+    "built_at": "2027-01-01T06:15:58Z",
+    "git_commit": "abcb36d92b2f9de68187cbaea6086a198a85f5d0",
+    "host_arch": "aarch64",
+    "host_os": "Linux",
+    "normalization": {
+      "hardlinks_broken": 0,
+      "host_trees_removed": 0,
+      "l2s_removed": 335,
+      "notes": "",
+      "special_files_removed": 4,
+      "symlinks_rewritten": 25
+    },
+    "recipe": "recipes/archlinux/rolling/recipe.yaml",
+    "recipe_sha256": "09207ff1049a2e37a45b71351d8d5985b2a7e228c7ec0910b670c3972d59349c",
+    "reproducibility_note": "Not claimed for this build (rolling/mirror state or single build only).",
+    "reproducible": false,
+    "source_date_epoch": 1767225600
+  },
+  "contents": {
+    "directories": 688,
+    "elf_aarch64": 1416,
+    "elf_files": 1416,
+    "entries": 11783,
+    "init_system": "none",
+    "metadata_path": ".linexa.yaml",
+    "metadata_schema_version": 2,
+    "package_inventory_sha256": "0a28d3c381287f049c6a2d84602ac34e716f2f0d3b837fc06e32b18a6f38da45",
+    "package_manager": "pacman",
+    "packages": 114,
+    "regular_files": 9129,
+    "root_password": "locked",
+    "symlinks": 1966
+  },
+  "entry_id": "archlinux-rolling",
+  "evidence_assets": {
+    "archlinux-rolling-arm64.archive-verify.json": "33cdb3a13d0231657e0c062f965f5b50ca77a6e236edbb0c01a0b4e0e6b2822c",
+    "archlinux-rolling-arm64.build-report.json": "94f6e34ff9dacb343bba354162ad86c96dc1604e784172c64f009c0818b8ff59",
+    "archlinux-rolling-arm64.licenses.tar.xz": "da9e1d355ba9cb9345099cdc5a499c31cd7937c4272f90a5561d95feaf1063a6",
+    "archlinux-rolling-arm64.manifest.json": "59bc70f94f085e2154cf0631d92ff0fc543d500a05ad6801ecc5129a4882d9a3",
+    "archlinux-rolling-arm64.packages.json": "0a28d3c381287f049c6a2d84602ac34e716f2f0d3b837fc06e32b18a6f38da45",
+    "archlinux-rolling-arm64.sbom.spdx.json": "bf2e93184cd42da43ff17954d1c1553570e8922de1f94e09aa1b304efefe1a45",
+    "archlinux-rolling-arm64.tar.xz": "5adfdc4878b1321bf2a4b12e1cf727054ce0c6363645ce77d1fc481d56cec7bf"
+  },
+  "license": {
+    "build_scripts": "Apache-2.0 (this repository)",
+    "included_packages": "Arch Linux ARM package licenses are recorded in the SBOM and license bundle (packages.json, sbom.spdx.json, licenses.tar.xz).",
+    "inventory": "archlinux-rolling-arm64.licenses.tar.xz",
+    "note": "The archive redistributes upstream distribution packages under their own licenses; see the license bundle and SBOM.",
+    "status": "reviewed"
+  },
+  "product": "Linexa Linux Workspace",
+  "publisher": "Linexa",
+  "record_version": "lrs-provenance/1",
+  "rootfs_standard": "LRS 1.0",
+  "upstream": {
+    "codename": "",
+    "distribution": "Arch Linux ARM",
+    "note": "Arch Linux ARM is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the upstream publisher.",
+    "release": "rolling"
+  },
+  "verification": {
+    "archive": "pass",
+    "device": "not-run",
+    "elf": "pass",
+    "errors": 0,
+    "metadata": "pass",
+    "pkgdb": "pass",
+    "proot": "pass",
+    "verified_at": "2027-01-01T06:15:58Z",
+    "verifier": "scripts/verify_archive.py",
+    "warnings": 0
+  }
+}

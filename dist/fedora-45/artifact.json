@@ -1,0 +1,65 @@
+{
+  "architecture": "arm64",
+  "artifact": {
+    "archive_root": "./",
+    "file_name": "fedora-45-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "f0bb480cacc5aff98adfded5730012ce8b3da083d1034d0045026863e546c6eb",
+    "size_bytes": 27835512,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 115496960,
+    "url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.tar.xz"
+  },
+  "artifact_id": "fedora-45-arm64-20270101-fedora-1",
+  "channel": "experimental",
+  "compatibility": "linexa-compatible",
+  "compatibility_notes": "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, rpm/dnf5 database, and host PRoot smoke checks all pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified.",
+  "deprecated": false,
+  "description": "Fedora Linux 45 ARM64 minimal base system for Linexa Linux Workspace.",
+  "distro": {
+    "family": "fedora",
+    "id": "fedora",
+    "name": "Fedora Linux"
+  },
+  "draft": false,
+  "entry_id": "fedora-45",
+  "linexa": {
+    "checksum_required": true,
+    "compatibility_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.archive-verify.json",
+    "metadata_path": ".linexa.yaml",
+    "min_app_version": "0.2.0"
+  },
+  "notes": "First Fedora Linux catalog entry. Built from the official Fedora 45 Minimal Container OCI image with procps-ng, tar, and gzip added and packages upgraded via DNF5. Single build for this release; byte reproducibility is not claimed.",
+  "product": "Linexa Linux Workspace",
+  "provenance": {
+    "build_id": "20270101-fedora-1",
+    "build_report_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.build-report.json",
+    "builder": "linexa-rootfs",
+    "built_at": "2027-01-01T06:12:34Z",
+    "licenses_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.licenses.tar.xz",
+    "manifest_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.manifest.json",
+    "package_count": 112,
+    "package_inventory_sha256": "83d7e2a214e40741d77363d51e7fc126e3412e94e069556dca24f87cee221fd0",
+    "recipe": "recipes/fedora/45/recipe.yaml",
+    "recipe_sha256": "09f1ac845cb29d5f83d87ffdcc07db076259d2b5cb314041aeb8a656ed1de413",
+    "sbom_url": "https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-2027.01.01/fedora-45-arm64.sbom.spdx.json",
+    "source_date_epoch": 1767225600
+  },
+  "published_at": "2027-01-01T06:45:33Z",
+  "publisher": "Linexa",
+  "release": {
+    "codename": "",
+    "rolling": false,
+    "version": "45"
+  },
+  "rootfs_standard": "LRS 1.0",
+  "source": {
+    "kind": "vendor-tarball",
+    "notes": "Built by Linexa from the official Fedora Minimal Container OCI image and Fedora repositories with DNF5; Linexa is the packager, not the upstream publisher of Fedora Linux.",
+    "urls": [
+      "https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Container/aarch64/images/Fedora-Container-Base-Generic-Minimal-45-1.4.aarch64.oci.tar.xz"
+    ]
+  },
+  "supersedes": [],
+  "verified_devices": []
+}

@@ -157,10 +157,23 @@ def l2s_cleanup(root: Path, report: dict) -> None:
         if public:
             # Prefer the most specific public name (perl5.40.1 over perl), then
             # the longest name. This is deterministic and covers dpkg's
-            # link2symlink leftovers.
-            def score(path: Path) -> tuple[int, int, str]:
+            # link2symlink leftovers. When a link came from an RPM hardlink,
+            # its temporary name carries the original basename before ';' —
+            # prefer that exact public name over metadata aliases such as
+            # usr/lib/.build-id/... so getconf/build-id symlink semantics stay
+            # intact.
+            original_name = None
+            for link in links:
+                if link.name.startswith(".l2s.") and ";" in link.name:
+                    original_name = link.name[len(".l2s."):].split(";", 1)[0]
+                    break
+
+            def score(path: Path) -> tuple[int, int, int, str]:
                 name = path.name
-                return (1 if re.search(r"\d", name) else 0, len(name), name)
+                exact = 1 if original_name and name == original_name else 0
+                metadata = 1 if "/.build-id/" in path.as_posix() or path.as_posix().startswith("usr/lib/.build-id/") else 0
+                digits = 1 if re.search(r"\d", name) else 0
+                return (exact, -metadata, digits + len(name), name)
 
             canonical = max(public, key=score)
             if canonical != final:
@@ -302,6 +315,14 @@ def clear_dir(root: Path, rel: str, keep_files: bool = False) -> None:
                 child.rmdir()
 
 
+def has_apt(root: Path) -> bool:
+    return (root / "var/lib/dpkg").is_dir() or (root / "etc/apt").is_dir()
+
+
+def taint_free_ensure_dir(root: Path, rel: str, mode: int = 0o755) -> None:
+    ensure_dir(root, rel, mode)
+
+
 def runtime_cleanup(root: Path, report: dict) -> None:
     ensure_dir(root, "tmp", 0o1777)
     ensure_dir(root, "var/tmp", 0o1777)
@@ -313,15 +334,23 @@ def runtime_cleanup(root: Path, report: dict) -> None:
         clear_dir(root, rel)
     ensure_dir(root, "dev/shm", 0o1777)
 
-    # Keep the /var/log filenames (lastlog/wtmp/btmp ownership is meaningful)
-    # but truncate their contents.
+    # Keep the /var/log directory and its filenames (lastlog/wtmp/btmp
+    # ownership is meaningful) but truncate their contents.
+    ensure_dir(root, "var/log", 0o755)
     clear_dir(root, "var/log", keep_files=True)
-    ensure_dir(root, "var/log/apt")
-    ensure_dir(root, "var/lib/apt/lists/partial")
-    ensure_dir(root, "var/cache/apt/archives/partial")
+    if has_apt(root):
+        ensure_dir(root, "var/log/apt")
+        ensure_dir(root, "var/lib/apt/lists/partial")
+        ensure_dir(root, "var/cache/apt/archives/partial")
+
+    # Standard account-file modes: /root is private, /home is public.
+    ensure_dir(root, "root", 0o700)
+    ensure_dir(root, "home", 0o755)
 
     for rel in ("etc/machine-id",):
         p = root / rel
+        if is_symlink(p):
+            remove_path(p)
         if lexists(p) and not is_symlink(p):
             p.write_bytes(b"")
             os.chmod(p, 0o644)
@@ -334,43 +363,103 @@ def runtime_cleanup(root: Path, report: dict) -> None:
         remove_path(root / "root" / rel)
 
 
+def normalize_shadow_dates(root: Path, report: dict) -> None:
+    shadow = root / "etc/shadow"
+    normalized = 0
+    if regular_file(shadow) and not is_symlink(shadow):
+        original_mode = stat.S_IMODE(shadow.lstat().st_mode)
+        try:
+            if not (original_mode & stat.S_IRUSR):
+                os.chmod(shadow, original_mode | stat.S_IRUSR | stat.S_IWUSR)
+            lines = shadow.read_text(encoding="utf-8", errors="surrogateescape").splitlines()
+            rewritten = []
+            for line in lines:
+                fields = line.split(":")
+                if len(fields) >= 3 and fields[2].isdigit():
+                    fields[2] = "0"
+                    normalized += 1
+                rewritten.append(":".join(fields))
+            shadow.write_text(
+                "\n".join(rewritten) + ("\n" if lines else ""),
+                encoding="utf-8",
+                errors="surrogateescape",
+            )
+        finally:
+            try:
+                os.chmod(shadow, original_mode)
+            except OSError:
+                pass
+    report["shadow_dates_normalized"] = normalized
+
+
+def clear_cache_contents(root: Path, rel: str, report: dict, removed: list[str]) -> None:
+    p = root / rel
+    if not lexists(p) or not is_dir(p) or is_symlink(p):
+        return
+    for dirpath, dirnames, filenames in os.walk(p):
+        for name in filenames:
+            child = Path(dirpath) / name
+            if regular_file(child):
+                remove_path(child)
+                removed.append(child.relative_to(root).as_posix())
+        for name in dirnames:
+            child = Path(dirpath) / name
+            if is_dir(child) and not is_symlink(child):
+                try:
+                    if not any(child.iterdir()):
+                        child.rmdir()
+                except OSError:
+                    pass
+
+
 def reproducible_cleanup(root: Path, report: dict) -> None:
     """Remove build-time state that changes even when every package is identical.
 
-    APT's binary cache embeds fetch ordering/timestamps, ldconfig's aux-cache
-    embeds file mtimes, and /etc/shadow's "last change" day is the build date.
-    None of them affect the installed system, but each one changes the archive
-    SHA-256 between clean builds.
+    Package-manager binary caches, ldconfig's aux-cache, log contents, and
+    /etc/shadow's "last change" day are build-time state. None affect the
+    installed system's functionality, but each changes the archive between
+    clean builds.
     """
     removed = []
     for rel in (
         "var/cache/apt/pkgcache.bin",
         "var/cache/apt/srcpkgcache.bin",
         "var/cache/ldconfig/aux-cache",
+        "var/lib/dnf/history.sqlite",
+        "var/lib/dnf/history.sqlite-shm",
+        "var/lib/dnf/history.sqlite-wal",
     ):
         p = root / rel
         if lexists(p):
             remove_path(p)
             removed.append(rel)
+    for cache_dir in (
+        "var/cache/apt/archives",
+        "var/cache/apk",
+        "var/cache/dnf",
+        "var/cache/libdnf5",
+        "var/cache/yum",
+        "var/cache/pacman/pkg",
+        "var/cache/xbps",
+        "var/lib/pacman/sync",
+    ):
+        clear_cache_contents(root, cache_dir, report, removed)
     report["cache_files_removed"] = removed
 
-    shadow = root / "etc/shadow"
-    normalized = 0
-    if regular_file(shadow) and not is_symlink(shadow):
-        lines = shadow.read_text(encoding="utf-8", errors="surrogateescape").splitlines()
-        rewritten = []
-        for line in lines:
-            fields = line.split(":")
-            if len(fields) >= 3 and fields[2].isdigit():
-                fields[2] = "0"
-                normalized += 1
-            rewritten.append(":".join(fields))
-        shadow.write_text(
-            "\n".join(rewritten) + ("\n" if lines else ""),
-            encoding="utf-8",
-            errors="surrogateescape",
-        )
-    report["shadow_dates_normalized"] = normalized
+    # Guest checks run after the first normalization can write log lines.
+    log_dir = root / "var/log"
+    if is_dir(log_dir) and not is_symlink(log_dir):
+        for dirpath, dirnames, filenames in os.walk(log_dir):
+            for name in filenames:
+                child = Path(dirpath) / name
+                if regular_file(child) and not is_symlink(child):
+                    try:
+                        if child.stat().st_size:
+                            child.write_bytes(b"")
+                    except OSError:
+                        pass
+
+    normalize_shadow_dates(root, report)
 
 
 def enforce_account_files(root: Path) -> None:
@@ -420,6 +509,36 @@ def remove_build_state(root: Path, recipe_remove: list[str], report: dict) -> No
             else:
                 remove_path(p)
     report["build_state_removed"] = removed
+
+
+def ensure_owner_writable_dirs(root: Path) -> int:
+    """Add owner rwx to directories so host-side normalization can unlink.
+
+    Container base layers (Fedora) and Arch/Fedora rootfs images may restore
+    directories as 0555. The app repairs `/` at launch, but the producer side
+    must be able to normalize and trim the tree. Group/other bits are kept
+    unchanged; this only adds the owner bits the build owner already needs.
+    """
+    changed = 0
+    targets: list[Path] = [root]
+    for dirpath, dirnames, _filenames in os.walk(root):
+        targets.extend(Path(dirpath) / name for name in dirnames)
+    for path in targets:
+        try:
+            st = path.lstat()
+        except OSError:
+            continue
+        if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
+            continue
+        mode = stat.S_IMODE(st.st_mode)
+        new_mode = mode | 0o700
+        if new_mode != mode:
+            try:
+                os.chmod(path, new_mode)
+                changed += 1
+            except OSError:
+                pass
+    return changed
 
 
 def report_summary(report: dict) -> str:
@@ -480,6 +599,8 @@ def main() -> None:
             f"shadow dates normalized {report['shadow_dates_normalized']}"
         )
         return
+
+    ensure_owner_writable_dirs(root)
 
     report: dict = {
         "rootfs": str(root),

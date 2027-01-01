@@ -1,0 +1,5 @@
+# Packages installed on top of the official Alpine minirootfs via apk.
+# This list must match recipe.yaml builder.include.
+# ca-certificates: system trust store for HTTPS package repositories.
+# (apk-tools, busybox, musl and alpine-baselayout are already in the minirootfs.)
+ca-certificates

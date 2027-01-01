@@ -1,9 +1,13 @@
 # Packages installed on top of debootstrap --variant=minbase.
 # One package per line. Comments and blank lines are ignored.
 # This list must match recipe.yaml builder.include (validated by tests).
+# procps: ps/free for Linexa system-info shortcuts.
+# adduser: account administration tools used by package scripts.
+# ca-certificates: required for HTTPS package repositories.
+# debian-archive-keyring: APT release signature verification.
+# kmod and locales are deliberately omitted (not needed under PRoot,
+# and C.UTF-8 is built into glibc).
 procps
-kmod
-locales
 adduser
 ca-certificates
 debian-archive-keyring

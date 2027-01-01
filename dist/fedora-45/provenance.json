@@ -1,0 +1,90 @@
+{
+  "artifact": {
+    "archive_root": "./",
+    "extracted_size_bytes": 113374926,
+    "file_name": "fedora-45-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "f0bb480cacc5aff98adfded5730012ce8b3da083d1034d0045026863e546c6eb",
+    "size_bytes": 27835512,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 115496960
+  },
+  "artifact_id": "fedora-45-arm64-20270101-fedora-1",
+  "build": {
+    "build_id": "20270101-fedora-1",
+    "builder": "linexa-rootfs",
+    "builder_type": "fedora",
+    "builder_version": "45",
+    "built_at": "2027-01-01T06:12:34Z",
+    "git_commit": "abcb36d92b2f9de68187cbaea6086a198a85f5d0",
+    "host_arch": "aarch64",
+    "host_os": "Linux",
+    "normalization": {
+      "hardlinks_broken": 0,
+      "host_trees_removed": 0,
+      "l2s_removed": 8,
+      "notes": "",
+      "special_files_removed": 0,
+      "symlinks_rewritten": 252
+    },
+    "recipe": "recipes/fedora/45/recipe.yaml",
+    "recipe_sha256": "09f1ac845cb29d5f83d87ffdcc07db076259d2b5cb314041aeb8a656ed1de413",
+    "reproducibility_note": "Not claimed for this build (rolling/mirror state or single build only).",
+    "reproducible": false,
+    "source_date_epoch": 1767225600
+  },
+  "contents": {
+    "directories": 759,
+    "elf_aarch64": 393,
+    "elf_files": 393,
+    "entries": 3435,
+    "init_system": "none",
+    "metadata_path": ".linexa.yaml",
+    "metadata_schema_version": 2,
+    "package_inventory_sha256": "83d7e2a214e40741d77363d51e7fc126e3412e94e069556dca24f87cee221fd0",
+    "package_manager": "rpm",
+    "packages": 112,
+    "regular_files": 1380,
+    "root_password": "locked",
+    "symlinks": 1296
+  },
+  "entry_id": "fedora-45",
+  "evidence_assets": {
+    "fedora-45-arm64.archive-verify.json": "b4ddfd6803cb61a377d17f02a96d45d9f957be24c29dfbcb3b5c9cb7e6917327",
+    "fedora-45-arm64.build-report.json": "06ec2a9160087671f5b23a983b4a2c148de62013e635acebbf1ce16d8693e189",
+    "fedora-45-arm64.licenses.tar.xz": "b78bad0ffac365020732fa2550fa27b6aab63cad6a3fb3c54d05e60b0de9b850",
+    "fedora-45-arm64.manifest.json": "760446a0193e65d0b21c50e107c1dcf0b0c04226d4daef935f2e41dc49ffec12",
+    "fedora-45-arm64.packages.json": "83d7e2a214e40741d77363d51e7fc126e3412e94e069556dca24f87cee221fd0",
+    "fedora-45-arm64.sbom.spdx.json": "6c31dd91a94204881b8cf9999306a710b90f664303f37970906ac859c47e8d03",
+    "fedora-45-arm64.tar.xz": "f0bb480cacc5aff98adfded5730012ce8b3da083d1034d0045026863e546c6eb"
+  },
+  "license": {
+    "build_scripts": "Apache-2.0 (this repository)",
+    "included_packages": "Fedora Linux package licenses are recorded in the SBOM and license bundle (packages.json, sbom.spdx.json, licenses.tar.xz).",
+    "inventory": "fedora-45-arm64.licenses.tar.xz",
+    "note": "The archive redistributes upstream distribution packages under their own licenses; see the license bundle and SBOM.",
+    "status": "reviewed"
+  },
+  "product": "Linexa Linux Workspace",
+  "publisher": "Linexa",
+  "record_version": "lrs-provenance/1",
+  "rootfs_standard": "LRS 1.0",
+  "upstream": {
+    "codename": "",
+    "distribution": "Fedora Linux",
+    "note": "Fedora Linux is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the upstream publisher.",
+    "release": "45"
+  },
+  "verification": {
+    "archive": "pass",
+    "device": "not-run",
+    "elf": "pass",
+    "errors": 0,
+    "metadata": "pass",
+    "pkgdb": "pass",
+    "proot": "pass",
+    "verified_at": "2027-01-01T06:12:34Z",
+    "verifier": "scripts/verify_archive.py",
+    "warnings": 0
+  }
+}

@@ -1,83 +1,90 @@
 {
-  "record_version": "lrs-provenance/1",
-  "entry_id": "debian-12-bookworm",
-  "artifact_id": "debian-12-bookworm-arm64-20261211-debian12-repro-6",
-  "publisher": "Linexa",
-  "product": "Linexa Linux Workspace",
-  "rootfs_standard": "LRS 1.0",
-  "upstream": {
-    "distribution": "Debian",
-    "release": "12",
-    "codename": "bookworm",
-    "note": "Debian is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the Debian publisher."
+  "artifact": {
+    "archive_root": "./",
+    "extracted_size_bytes": 143227683,
+    "file_name": "debian-12-bookworm-arm64.tar.xz",
+    "format": "tar.xz",
+    "sha256": "7f6fd2745be9b2bed01525649bb0c69ec6dcd4283b04d35b01e60e90a89190dd",
+    "size_bytes": 29069884,
+    "strip_components": 0,
+    "uncompressed_size_bytes": 148203520
   },
+  "artifact_id": "debian-12-bookworm-arm64-20270101-debian12-1",
   "build": {
-    "build_id": "20261211-debian12-repro-6",
-    "built_at": "2026-12-11T01:30:06Z",
-    "builder": "linexa-rootfs-local",
+    "build_id": "20270101-debian12-1",
+    "builder": "linexa-rootfs",
+    "builder_type": "debootstrap",
+    "builder_version": "1.0.145",
+    "built_at": "2027-01-01T06:18:53Z",
+    "git_commit": "abcb36d92b2f9de68187cbaea6086a198a85f5d0",
     "host_arch": "aarch64",
     "host_os": "Linux",
-    "source_date_epoch": 1767225600,
-    "recipe": "recipes/debian/bookworm/recipe.yaml",
-    "recipe_sha256": "dda39698e0765f2b5565d7c34b20605d71131f19f58d1daa96682dc34497f15b",
-    "reproducible": true,
-    "reproducibility_note": "Two independent builds with the same recipe and mirror state produced byte-identical archives; see build/repro-debian12-compare.json at build time.",
     "normalization": {
       "hardlinks_broken": 0,
       "host_trees_removed": 0,
       "l2s_removed": 4,
+      "notes": "",
       "special_files_removed": 0,
-      "symlinks_rewritten": 202
-    }
-  },
-  "artifact": {
-    "file_name": "debian-12-bookworm-arm64.tar.xz",
-    "format": "tar.xz",
-    "size_bytes": 36888720,
-    "sha256": "8bdd9fb0937e7b0dc8f79b4a83e035119c14d802ad22ae2843036a41e17e6dd5",
-    "uncompressed_size_bytes": 178124800,
-    "archive_root": "./",
-    "strip_components": 0
+      "symlinks_rewritten": 191
+    },
+    "recipe": "recipes/debian/bookworm/recipe.yaml",
+    "recipe_sha256": "6b044de7343b1878a40db21c6224ae72baa44b5a226c58dee131257cb4be66a3",
+    "reproducibility_note": "Not claimed for this build (rolling/mirror state or single build only).",
+    "reproducible": false,
+    "source_date_epoch": 1767225600
   },
   "contents": {
-    "packages": 98,
-    "package_inventory_sha256": "1651b911998c3742a2c062fc37a54dfc373cab7d15ffcdf1139a41be84746a0c",
-    "entries": 8368,
-    "regular_files": 6501,
-    "directories": 825,
-    "symlinks": 1042,
-    "elf_files": 723,
-    "elf_aarch64": 723,
+    "directories": 804,
+    "elf_aarch64": 721,
+    "elf_files": 721,
+    "entries": 7024,
+    "init_system": "none",
     "metadata_path": ".linexa.yaml",
     "metadata_schema_version": 2,
-    "init_system": "none",
-    "root_password": "locked"
+    "package_inventory_sha256": "3098338e5205ebf77af9c0225dbe6b2b96d43036ee6866a7e9c36bebc3e888c3",
+    "package_manager": "dpkg",
+    "packages": 94,
+    "regular_files": 5287,
+    "root_password": "locked",
+    "symlinks": 933
+  },
+  "entry_id": "debian-12-bookworm",
+  "evidence_assets": {
+    "debian-12-bookworm-arm64.archive-verify.json": "c39de11ed2e86e08a9efdaca65261572e050fde68a48877cec0257d7a7594162",
+    "debian-12-bookworm-arm64.build-report.json": "801a6f1841b6cd18f0fcb0605751469aaa773cb344ce29455fc04e6ac2179f4b",
+    "debian-12-bookworm-arm64.licenses.tar.xz": "fb898de3d27229fcfaa5233029b34430b6ed2263ca02dfa559afb7fa5f5357d0",
+    "debian-12-bookworm-arm64.manifest.json": "917a10e9ca99b47b1ac3fa0257a9913a8a3678b3adf840e220c76d3f40efdc83",
+    "debian-12-bookworm-arm64.packages.json": "3098338e5205ebf77af9c0225dbe6b2b96d43036ee6866a7e9c36bebc3e888c3",
+    "debian-12-bookworm-arm64.sbom.spdx.json": "0760f76ab9c76023d88ad6be54312d9d750956644c0d518f931128fe64c33f64",
+    "debian-12-bookworm-arm64.tar.xz": "7f6fd2745be9b2bed01525649bb0c69ec6dcd4283b04d35b01e60e90a89190dd"
+  },
+  "license": {
+    "build_scripts": "Apache-2.0 (this repository)",
+    "included_packages": "Debian GNU/Linux package licenses are recorded in the SBOM and license bundle (packages.json, sbom.spdx.json, licenses.tar.xz).",
+    "inventory": "debian-12-bookworm-arm64.licenses.tar.xz",
+    "note": "The archive redistributes upstream distribution packages under their own licenses; see the license bundle and SBOM.",
+    "status": "reviewed"
+  },
+  "product": "Linexa Linux Workspace",
+  "publisher": "Linexa",
+  "record_version": "lrs-provenance/1",
+  "rootfs_standard": "LRS 1.0",
+  "upstream": {
+    "codename": "bookworm",
+    "distribution": "Debian GNU/Linux",
+    "note": "Debian GNU/Linux is the upstream distribution. Linexa builds, normalizes, packages, and publishes this RootFS artifact; Linexa is not the upstream publisher.",
+    "release": "12"
   },
   "verification": {
     "archive": "pass",
-    "metadata": "pass",
+    "device": "not-run",
     "elf": "pass",
+    "errors": 0,
+    "metadata": "pass",
     "pkgdb": "pass",
     "proot": "pass",
-    "device": "not-run",
-    "errors": 0,
-    "warnings": 0,
-    "verified_at": "2026-12-15T00:00:00Z",
-    "verifier": "scripts/verify_archive.py"
-  },
-  "evidence_assets": {
-    "debian-12-bookworm-arm64.tar.xz": "8bdd9fb0937e7b0dc8f79b4a83e035119c14d802ad22ae2843036a41e17e6dd5",
-    "debian-12-bookworm-arm64.archive-verify.json": "abade7b0a69f063df43c29cf7d2aed1175a0838696211b28b8fff7ce49f3c2a1",
-    "debian-12-bookworm-arm64.build-report.json": "cef1682d7a9c62ce6dba2873e5a6bbcb7b32576886a3695b37ae1d2728139c68",
-    "debian-12-bookworm-arm64.packages.json": "1651b911998c3742a2c062fc37a54dfc373cab7d15ffcdf1139a41be84746a0c",
-    "debian-12-bookworm-arm64.sbom.spdx.json": "1834ec71e07af932c95349bcf601a6f66596f3d718568a3800a8e4abaac4bbd3",
-    "debian-12-bookworm-arm64.licenses.tar.xz": "50847ed4359250955a0a7251a32e4f6a18a5c8376ec9effa983fd608a1badb69"
-  },
-  "license": {
-    "status": "reviewed",
-    "build_scripts": "Apache-2.0 (this repository)",
-    "included_packages": "Debian package licenses are preserved inside the archive under /usr/share/doc/*/copyright and in the licenses bundle asset.",
-    "inventory": "debian-12-bookworm-arm64.licenses.tar.xz",
-    "note": "The archive redistributes unmodified Debian binary packages; Debian's copyright files travel with them."
+    "verified_at": "2027-01-01T06:18:53Z",
+    "verifier": "scripts/verify_archive.py",
+    "warnings": 0
   }
 }

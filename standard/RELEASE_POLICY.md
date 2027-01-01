@@ -25,20 +25,21 @@ change published bytes is to create a new release deliberately.
 
 ## Tags
 
-`lrs-YYYY.MM.DD` — the **publication** date, not the build date and not the Debian
-release. One tag may carry several artifacts (this release carries two). A tag is
-created once, with `--publish` or as a draft followed by an explicit publish step.
+`lrs-YYYY.MM.DD` — the **publication** date, not the build date and not any single
+distribution release. One tag may carry several artifacts (this release carries six,
+across five distribution families). A tag is created once, with `--publish` or as a
+draft followed by an explicit publish step.
 
-The release tag, the build id, the artifact id, and the Debian version are four
-different things and never substitute for each other:
+The release tag, the build id, the artifact id, the distribution release, and the
+catalog entry id are distinct and never substitute for each other:
 
 | | Example |
 |---|---|
-| Debian release | `13` / `trixie` |
-| Build id | `20261211-debian13-repro-10` |
-| Artifact id | `debian-13-trixie-arm64-20261211-debian13-repro-10` |
+| Distribution release | `13` / `trixie` (or `rolling`, `45`, `3.25.1`, `24.04` / `noble`) |
+| Build id | `20270101-debian13-1` |
+| Artifact id | `debian-13-trixie-arm64-20270101-debian13-1` |
 | Catalog entry id | `debian-13-trixie` |
-| Release tag | `lrs-2026.12.15` |
+| Release tag | `lrs-2027.01.01` |
 
 ## Catalog publication
 
@@ -78,6 +79,7 @@ Per artifact, name-prefixed by the archive stem so several artifacts coexist:
 <stem>.tar.xz              the archive
 <stem>.archive-verify.json verification report
 <stem>.build-report.json   build inputs and outputs
+<stem>.manifest.json       package manifest and archive identity
 <stem>.packages.json       installed package inventory
 <stem>.sbom.spdx.json      SPDX SBOM
 <stem>.licenses.tar.xz     license texts
@@ -90,11 +92,13 @@ digest against the catalog, and refuses to publish if anything is missing or dif
 
 ## Approval and freeze
 
-This repository is under the Linexa development freeze
-([`../../Linexa/docs/roadmap/DEVELOPMENT_FREEZE.md`](../../Linexa/docs/roadmap/DEVELOPMENT_FREEZE.md),
-active until 2026-12-27). Distribution changes during the freeze require a recorded
-owner-approved exception. The exception for this release is `EX-2026-12-15-1`.
+The 2026 Linexa development freeze recorded in
+[`../../Linexa/docs/roadmap/DEVELOPMENT_FREEZE.md`](../../Linexa/docs/roadmap/DEVELOPMENT_FREEZE.md)
+ended on 2026-12-27. Distribution changes during that freeze required a recorded
+owner-approved exception (the prior `lrs-2026.12.15` release used `EX-2026-12-15-1`).
+The `lrs-2027.01.01` release was produced after the freeze ended, with explicit
+maintainer authorization for the release.
 
 Publishing always needs an explicit human decision. No CI job publishes on its own:
-the workflow in `.github/workflows/` validates, and publication is a local, reviewed
-command.
+the workflows in `.github/workflows/` validate and stage, and publication is a local,
+reviewed command.

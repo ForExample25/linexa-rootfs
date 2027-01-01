@@ -15,16 +15,25 @@ Normative definition: [`../docs/LINEXA_ROOTFS_COMPATIBILITY_SPEC.md`](../docs/LI
 
 ## What each gate actually proves
 
-**`build-validated`** — the bytes are what the recipe says. Two independent builds with
-the same recipe and mirror state produce identical archives. The archive contains no
-host paths, `.l2s.*` entries, hardlinks, device nodes, or secrets. Every ELF object is
-`EM_AARCH64`. `dpkg --audit` and `apt-get check` are clean. The SBOM and license bundle
-match the installed package set.
+**`build-validated`** — the bytes are what the recipe says. The build follows the
+deterministic construction rules in [`../docs/BUILD_STANDARD.md`](../docs/BUILD_STANDARD.md)
+(sorted entries, clamped mtimes, fixed epoch, single-threaded compression); two
+independent clean builds with the same recipe and mirror state are expected to produce
+identical archives, and whether that comparison was actually run is recorded in
+`provenance.json` (a single live-mirror build states that byte reproducibility is not
+claimed). The archive contains no host paths, `.l2s.*` entries, hardlinks, device nodes,
+or secrets. Every ELF object is `EM_AARCH64`. The distribution's package database check
+is clean (`dpkg --audit` / `apt-get check`, `apk info`, `pacman -Dk`, or
+`rpm --verifydb` plus `dnf --version`). The SBOM and license bundle match the installed
+package set.
 
 **`linexa-compatible`** — the archive can be extracted and used the way Linexa extracts
-and uses it: `tar.xz`, archive root `./`, `strip_components == 0`, `.linexa.yaml` at the
-root, `/bin/bash` and `/usr/bin/apt-get` executable inside PRoot, and a smoke command
-succeeds. It uses the same bind shape the app uses, but on the build host.
+and uses it: the declared archive format, archive root `./`, `strip_components == 0`,
+`.linexa.yaml` at the root, the distribution's declared shell and package manager
+executable inside PRoot (for example `/bin/bash` + `apt-get` on Debian/Ubuntu,
+`/bin/sh` + `apk` on Alpine, `/bin/bash` + `pacman` on Arch Linux ARM, `/bin/bash` +
+`dnf` on Fedora), and a smoke command succeeds. It uses the same bind shape the app
+uses, but on the build host.
 
 **`device-verified`** — an actual Android device downloaded the artifact through the
 app, passed SHA-256, extracted it, ran the fixup and runtime verifier, finalized the
@@ -51,14 +60,18 @@ verification without a device run would be a false statement about the artifact.
 5. No level permits weakening SHA-256 verification, archive safety, or the app's
    sandbox, host-root, permission, or PAM behavior.
 
-## Current state — `lrs-2026.12.15`
+## Current state — `lrs-2027.01.01`
 
 | Entry | Level | Device |
 |---|---|---|
+| `alpine-3.25.1` | `linexa-compatible` | not run |
+| `archlinux-rolling` | `linexa-compatible` | not run |
 | `debian-12-bookworm` | `linexa-compatible` | not run |
 | `debian-13-trixie` | `linexa-compatible` | not run |
+| `fedora-45` | `linexa-compatible` | not run |
+| `ubuntu-24.04-noble` | `linexa-compatible` | not run |
 
 The device gate for these artifacts is tracked in
-[`../docs/DEVICE_ACCEPTANCE.md`](../docs/DEVICE_ACCEPTANCE.md). Raising either entry to
+[`../docs/DEVICE_ACCEPTANCE.md`](../docs/DEVICE_ACCEPTANCE.md). Raising any entry to
 `device-verified` requires appending the run record, updating `provenance.json` and
 `artifact.json`, and regenerating the catalog — no rebuild.

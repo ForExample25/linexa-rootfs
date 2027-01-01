@@ -1,22 +1,28 @@
 # Adding a RootFS artifact
 
 This is the end-to-end path for a new distribution release. It is deliberately the
-same path the two current artifacts took; there is no shortcut and no separate
+same path the six current artifacts took; there is no shortcut and no separate
 publishing mechanism.
 
-Worked example: adding Debian 14 `forky` after `lrs-2026.12.15`.
+Worked examples: refreshing Debian 12/13, or adding Ubuntu 24.04, Alpine 3.25.1,
+Arch Linux ARM rolling, or Fedora 45 in `lrs-2027.01.01`.
 
 ## 0. Before you start
 
-- Pick a real upstream release. If the distro is not Debian, the recipe needs its own
-  builder — `debootstrap` is not universal.
-- Confirm ARM64 userspace availability from upstream.
+- Pick a real upstream release. The unified builder knows five builder types:
+  `debootstrap` (Debian), `ubuntu-base` (Ubuntu), `alpine` (Alpine minirootfs),
+  `archlinux` (Arch Linux ARM rootfs), and `fedora` (Fedora Minimal Container OCI
+  layer). A new distribution needs its own builder in `scripts/build_rootfs.py`.
+- Confirm ARM64/aarch64 userspace availability from upstream.
 - Read [`standard/LRS_STANDARD.md`](../standard/LRS_STANDARD.md) and
   [`standard/RELEASE_POLICY.md`](../standard/RELEASE_POLICY.md).
 
 ## 1. Write the recipe
 
+Copy the closest existing recipe family:
+
 ```sh
+# Debian example
 mkdir -p recipes/debian/forky
 cp recipes/debian/trixie/recipe.yaml recipes/debian/forky/recipe.yaml
 cp recipes/debian/trixie/packages.txt recipes/debian/forky/packages.txt
@@ -25,15 +31,20 @@ cp recipes/debian/trixie/linexa.yaml recipes/debian/forky/linexa.yaml
 
 Then edit all three:
 
-- `recipe.yaml` — `id`, `distro.version`, `distro.codename`, `builder.suite`,
-  `builder.keyring_version`, `output.name` (`debian-14-forky-arm64`), and
-  `test_profile`.
-- `packages.txt` — every package must exist in the new suite. Verify against the
-  mirror, do not assume.
-- `linexa.yaml` — `linexa.distro.version`, `linexa.distro.codename`, and
-  `linexa.metadata.description`. Keep `linexa.distro.id: debian`: the family does not
-  change between releases. Re-check every shortcut command; a command that is valid on
-  trixie may not exist on forky (and vice versa).
+- `recipe.yaml` — `id`, `distro.id`, `distro.version`, `distro.codename`,
+  `builder.type` and its source/version/pinning fields, `output.name`
+  (`<distro>-<release>-arm64`), and `test_profile`. Keep the builder's preflight
+  checks facing the right mirror/checksum. For Debian also pin `builder.suite`,
+  `builder.keyring_version`, and `builder.debootstrap_url`; for Ubuntu pin the
+  base tarball SHA-256; for Alpine pin the minirootfs SHA-256; for Arch pin the
+  rootfs URL and `keep_packages`; for Fedora pin the OCI digest.
+- `packages.txt` — every package must exist in the new suite/repository. Verify
+  against the mirror; do not assume. Additional packages are installed through the
+  builder's `builder.include` list and recorded in this manifest.
+- `linexa.yaml` — `linexa.distro.id`, name, version, metadata description, and
+  shortcuts. Keep `linexa.distro.id` stable as the canonical family; a new release
+  of the same distribution gets a new `entry_id`/artifact, never a new family id.
+  Re-check every shortcut command against the new release.
 
 ```sh
 python3 tests/run_tests.py        # recipe schema + package list validity
@@ -42,56 +53,82 @@ python3 tests/run_tests.py        # recipe schema + package list validity
 ## 2. Build
 
 ```sh
+# Debian convenience wrapper (delegates to the unified builder)
 scripts/build_debian.sh recipes/debian/forky/recipe.yaml
+
+# Unified builder for any recipe
+python3 scripts/build_rootfs.py recipes/ubuntu/noble/recipe.yaml
+python3 scripts/build_rootfs.py recipes/alpine/3.25/recipe.yaml
+python3 scripts/build_rootfs.py recipes/archlinux/rolling/recipe.yaml
+python3 scripts/build_rootfs.py recipes/fedora/45/recipe.yaml
 ```
 
-The build writes `build/debian-14-forky-arm64-<build-id>/` and performs normalization,
-archiving, SBOM, license, package inventory, and PRoot smoke steps. It never uses host
-root or hardlinks and it publishes nothing.
+The build writes `build/<artifact-id>/` and performs native bootstrap, neutral base
+configuration, package-manager health checks, normalization, deterministic
+archiving, SBOM, license, package inventory, archive verification, host PRoot smoke
+tests, build report/manifest, and local release staging (`dist/<artifact-id>/`). It
+never uses host root or hardlinks and it publishes nothing.
 
-Two independent builds with the same mirror state must be byte-identical. Use
-`scripts/compare_artifacts.py` to prove it.
+Two independent builds with the same mirror state should be compared with
+`scripts/compare_artifacts.py` before claiming byte reproducibility. A single build
+may be published with that limitation stated in the release notes.
 
 ## 3. Verify
 
 ```sh
-python3 scripts/verify_archive.py --archive <build-dir>/debian-14-forky-arm64.tar.xz \
-    --expect-distro debian --expect-release 14 --expect-arch arm64
+python3 scripts/verify_archive.py <build-dir>/<output-name>.tar.xz \
+    --expect-distro <distro.id> --expect-version <version> --expect-arch arm64 \
+    --require-runtime-dirs
 ```
 
 Must report **0 errors, 0 warnings**. Warnings are not acceptable in a published
 artifact; fix the recipe rather than annotating the warning.
 
+The unified builder already runs the extracted-archive PRoot smoke test and writes
+`evidence/proot-smoke.log`. For extra host validation, the optional functional
+package-manager test installs and removes a small package under PRoot for each
+staged tree:
+
+```sh
+python3 tests/functional_pm.py --rootfs <build-dir>/staging <case>
+```
+
 ## 4. Record it
 
 ```sh
-scripts/update_catalog.py \
+python3 scripts/update_catalog.py \
   --build-report <build-dir>/build-report.json \
-  --artifact <build-dir>/debian-14-forky-arm64.tar.xz \
+  --artifact <build-dir>/<output-name>.tar.xz \
+  --build-dir <build-dir> \
   --base-url https://github.com/ForExample25/linexa-rootfs/releases/download/lrs-YYYY.MM.DD \
-  --entry-id debian-14-forky \
+  --entry-id <distro>-<release>[-<codename>] \
   --channel experimental \
   --compatibility linexa-compatible \
-  --description "Debian 14 (forky) ARM64 base system for Linexa Linux Workspace." \
-  --compatibility-notes "Build-, metadata-, and host PRoot-validated. Not device-verified." \
+  --description "<Distribution> <Version> ARM64 minimal base system for Linexa Linux Workspace." \
+  --compatibility-notes "Build-validated Linexa RootFS: archive structure, .linexa.yaml metadata, ELF machine type, package database, and host PRoot smoke checks pass with zero errors and zero warnings. No Android device acceptance run has been recorded, so this entry is not device-verified." \
+  --notes "<what changed, source caveat, reproducibility claim if any>" \
   --published
 ```
 
-That writes `dist/debian-14-forky/artifact.json`. Then add the rest of the record by
-hand, using `dist/debian-13-trixie/` as the template:
-
-- `provenance.json` — build, contents, verification, license. Copy the same keys; the
-  values must come from the real build report and evidence files.
-- `SHA256SUMS` — one line: `<sha256>  <file_name>`.
-- `README.md` — what it is, what was verified, and what was **not**.
-- `dist/README.md` — no change needed; it describes the shape, not the entries.
+That writes `dist/<entry-id>/artifact.json`, `provenance.json`, `SHA256SUMS`, and
+`README.md` from the real build report and evidence files. `--source-kind`,
+`--source-notes`, `--reproducible`, and `--reproducibility-note` can be passed when
+the defaults do not describe the build. `dist/README.md` needs no change; it
+describes the shape, not the entries. If the entry already exists, the previous
+artifact id is recorded automatically under `supersedes`.
 
 ```sh
-python3 scripts/generate_catalog.py
+python3 scripts/generate_catalog.py --catalog-version <x.y.z> --generated-at <UTC>
+python3 scripts/generate_catalog.py --check
 python3 scripts/validate_catalog.py
-python3 scripts/validate_artifact.py dist/debian-14-forky \
-    --archive <build-dir>/debian-14-forky-arm64.tar.xz --evidence-dir <build-dir>
+python3 scripts/validate_artifact.py dist/<entry-id> \
+    --archive <build-dir>/<output-name>.tar.xz --evidence-dir <build-dir>
+python3 tests/run_tests.py
 ```
+
+The current publication contract keeps every published entry on one immutable
+release tag (`lrs-YYYY.MM.DD`). If an existing entry is rebuilt, update all entries
+that move to the new tag in the same release batch.
 
 ## 5. Publish
 
@@ -107,14 +144,9 @@ scripts/publish_release.sh --tag lrs-YYYY.MM.DD --repo ForExample25/linexa-rootf
 gh release edit lrs-YYYY.MM.DD --repo ForExample25/linexa-rootfs --draft=false
 ```
 
-Commit and push `catalog/catalog.json` **after** the release is public, so the app
-never reads a URL that 404s. Commit `dist/` records in the same commit.
-
-```sh
-git add catalog/catalog.json dist/debian-14-forky
-git commit -m "catalog: add Debian 14 (forky)"
-git push origin main
-```
+Write `docs/releases/lrs-YYYY.MM.DD.md` first; `publish_release.sh` refuses to run
+without it. Commit and push `catalog/catalog.json` and `dist/` records; the catalog
+points only at immutable tag URLs.
 
 ## 6. Confirm what the app sees
 

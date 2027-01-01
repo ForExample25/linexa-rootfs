@@ -17,8 +17,6 @@ builder:
   variant: minbase
   include:
     - procps
-    - kmod
-    - locales
     - adduser
     - ca-certificates
     - debian-archive-keyring
@@ -57,4 +55,4 @@ license_policy:
 test_profile:
   minimum_compatibility: linexa-compatible
   health_check: "test -x /bin/bash && test -x /usr/bin/apt-get"
-  notes: "Host PRoot smoke test uses Linexa's extraction and bind shape."
+  notes: "Host PRoot smoke test uses Linexa's extraction and bind shape; package manager and shell checks are distribution-specific."

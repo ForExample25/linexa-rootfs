@@ -32,6 +32,7 @@ from lrs import die, load_json, sha256_file  # noqa: E402
 EVIDENCE_SOURCES = {
     "archive-verify.json": ("evidence/archive-verify.json",),
     "build-report.json": ("build-report.json",),
+    "manifest.json": ("manifest.json", "evidence/manifest.json"),
     "packages.json": ("packages.json", "evidence/packages.json"),
     "sbom.spdx.json": ("sbom.spdx.json", "evidence/sbom.spdx.json"),
     "licenses.tar.xz": ("licenses.tar.xz", "evidence/licenses.tar.xz"),

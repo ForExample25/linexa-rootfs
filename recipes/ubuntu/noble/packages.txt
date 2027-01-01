@@ -1,0 +1,4 @@
+# Packages installed on top of the official Ubuntu Base rootfs via APT.
+# This list must match recipe.yaml builder.include.
+# ca-certificates: required for HTTPS package repositories (and pulls openssl).
+ca-certificates

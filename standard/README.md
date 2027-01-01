@@ -32,11 +32,12 @@ each rule, so there is exactly one place to change.
 | LRS artifact architecture | `arm64` | catalog `architecture`, build report |
 | Catalog entry id | e.g. `debian-13-trixie` | catalog `entry_id`, `dist/<entry-id>/` |
 | Canonical distribution family | e.g. `debian` | catalog `distro.id` |
-| Artifact id | e.g. `debian-13-trixie-arm64-20261211-debian13-repro-10` | catalog `artifact_id` |
-| Build id | e.g. `20261211-debian13-repro-10` | catalog `provenance.build_id` |
-| Distribution release | e.g. `13` / `trixie` | catalog `release.version` / `release.codename` |
-| Release tag | e.g. `lrs-2026.12.15` | GitHub Release tag and asset URLs |
+| Artifact id | e.g. `debian-13-trixie-arm64-20270101-debian13-1` | catalog `artifact_id` |
+| Build id | e.g. `20270101-debian13-1` | catalog `provenance.build_id` |
+| Distribution release | e.g. `13` / `trixie`, `3.25.1`, `rolling`, `45`, `24.04` / `noble` | catalog `release.version` / `release.codename` |
+| Release tag | e.g. `lrs-2027.01.01` | GitHub Release tag and asset URLs |
 
-Two entries may share `distro.id` (`debian`) and still be independent selectable
-rows: they differ by `entry_id`. That is what lets Debian 12 and Debian 13 appear
-side by side without either hiding the other.
+Entries sharing a `distro.id` family (Debian 12 and Debian 13) remain independent
+selectable rows because they differ by `entry_id`. Different families use their own
+`distro.id` (`alpine`, `archlinux`, `debian`, `fedora`, `ubuntu`) and coexist in the
+same catalog.
